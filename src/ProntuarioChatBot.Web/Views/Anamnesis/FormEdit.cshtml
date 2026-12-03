@@ -1,0 +1,20 @@
+@model ProntuarioChatBot.Application.Dtos.FormInput
+@{
+    var id = ViewData["FormId"] as Guid?;
+    ViewData["Title"] = id is null ? "Novo formulário" : "Dados do formulário";
+    ViewData["Subtitle"] = "Nome e situação do formulário de anamnese";
+}
+<div class="card">
+    <partial name="_ValidationSummary" />
+    <form method="post" novalidate asp-action="@(id is null ? "FormCreate" : "FormEdit")" asp-route-id="@id">
+        <div class="form-grid">
+            <form-field asp-for="Name" label="Nome do formulário" class="span-2" />
+            <form-field asp-for="Description" type="textarea" rows="3" label="Descrição" class="span-2" />
+            <form-field asp-for="IsActive" type="checkbox" label="Formulário ativo (disponível para novos preenchimentos)" class="span-2" />
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-ghost" asp-action="@(id is null ? "Forms" : "Design")" asp-route-id="@id">Cancelar</a>
+            <button type="submit" class="btn btn-primary"><icon name="check" />Salvar</button>
+        </div>
+    </form>
+</div>

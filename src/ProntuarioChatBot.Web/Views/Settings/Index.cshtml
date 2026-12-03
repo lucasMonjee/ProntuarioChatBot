@@ -1,0 +1,51 @@
+@model SettingsIndexViewModel
+@{
+    ViewData["Title"] = "Configurações";
+    ViewData["Subtitle"] = "Dados da clínica, integrações e assistente de IA";
+    var m = Model;
+}
+<div class="grid-3">
+    <a class="card setting-card" asp-action="Professional">
+        <span class="stat-icon tone-info"><icon name="user" /></span>
+        <h2>Profissional</h2>
+        <p class="muted">@(string.IsNullOrWhiteSpace(m.Professional.Name) ? "Não preenchido" : m.Professional.Name)</p>
+    </a>
+    <a class="card setting-card" asp-action="Platform">
+        <span class="stat-icon tone-info"><icon name="home" /></span>
+        <h2>Plataforma</h2>
+        <p class="muted">@m.Platform.ClinicName · @m.Platform.TimeZone</p>
+    </a>
+    <a class="card setting-card" asp-action="Ollama">
+        <span class="stat-icon tone-success"><icon name="sparkles" /></span>
+        <h2>Assistente de IA</h2>
+        <p class="muted">Modelo @m.Ollama.Model</p>
+        <badge tone="@(m.Ollama.Enabled ? "success" : "neutral")">@(m.Ollama.Enabled ? "Ligado" : "Desligado")</badge>
+    </a>
+    <a class="card setting-card" asp-action="Evolution">
+        <span class="stat-icon tone-success"><icon name="phone" /></span>
+        <h2>WhatsApp (Evolution API)</h2>
+        <p class="muted">@(string.IsNullOrWhiteSpace(m.Evolution.InstanceName) ? "Instância não definida" : "Instância " + m.Evolution.InstanceName)</p>
+        <badge tone="@(m.EvolutionKeySet ? "success" : "warning")">@(m.EvolutionKeySet ? "Chave definida" : "Sem chave")</badge>
+    </a>
+    <a class="card setting-card" asp-action="Smtp">
+        <span class="stat-icon tone-info"><icon name="mail" /></span>
+        <h2>E-mail (SMTP)</h2>
+        <p class="muted">@(m.Smtp.IsConfigured ? m.Smtp.Host : "Não configurado")</p>
+        <badge tone="@(m.Smtp.IsConfigured ? "success" : "warning")">@(m.Smtp.IsConfigured ? "Configurado" : "Pendente")</badge>
+    </a>
+    <a class="card setting-card" asp-controller="Knowledge" asp-action="Index">
+        <span class="stat-icon tone-info"><icon name="book" /></span>
+        <h2>Base de conhecimento</h2>
+        <p class="muted">@m.KnowledgeDocuments documento(s) ativo(s)</p>
+    </a>
+</div>
+
+<div class="card">
+    <h2>Acesso e permissões</h2>
+    <ul class="list">
+        <li><div><a class="cell-main" asp-controller="Users" asp-action="Index">Usuários e permissões</a><span class="cell-sub">@m.Users usuário(s) cadastrado(s) — perfis, permissões e ativação</span></div></li>
+        <li><div><a class="cell-main" asp-controller="WhatsApp" asp-action="Index">WhatsApp autorizados</a><span class="cell-sub">@m.ActivePhones número(s) ativo(s) podem acionar o assistente</span></div></li>
+        <li><div><a class="cell-main" asp-controller="Anamnesis" asp-action="Forms">Modelos de anamnese</a><span class="cell-sub">@m.Forms formulário(s) ativo(s)</span></div></li>
+    </ul>
+</div>
+<p class="muted">Chaves e senhas ficam criptografadas e nunca são exibidas nesta tela.</p>

@@ -1,0 +1,72 @@
+@model (PhoneQuery Query, PagedResult<PhoneListItem> Page)
+@{
+    ViewData["Title"] = "WhatsApp autorizados";
+    ViewData["Subtitle"] = "Somente os números ativos desta lista conseguem conversar com o assistente";
+    var q = Model.Query;
+    var paged = Model.Page;
+    var filtered = !string.IsNullOrWhiteSpace(q.Search) || q.Active is not null;
+}
+@section Actions { <a class="btn btn-primary" asp-action="Create"><icon name="plus" />Autorizar número</a> }
+
+<div class="alert alert-info"><icon name="shield" /><div>Mensagens de números fora desta lista, ou desativados, são descartadas antes de qualquer processamento pela IA. Desativar um número encerra a conversa em andamento na hora.</div></div>
+
+<div class="card card-flush">
+    <form method="get" class="filters" data-autosubmit>
+        <div class="field field-grow">
+            <label for="search">Buscar</label>
+            <div class="search-box"><icon name="search" /><input id="search" name="search" value="@q.Search" class="input" placeholder="Número ou nome do usuário" /></div>
+        </div>
+        <div class="field">
+            <label for="active">Status</label>
+            <select id="active" name="active" class="input">
+                <option value="">Todos</option>
+                <option value="true" selected="@(q.Active == true)">Ativos</option>
+                <option value="false" selected="@(q.Active == false)">Inativos</option>
+            </select>
+        </div>
+        <input type="hidden" name="sort" value="@q.Sort" /><input type="hidden" name="dir" value="@q.Dir" />
+        <button class="btn btn-secondary" type="submit"><icon name="filter" />Filtrar</button>
+        @if (filtered) { <a class="btn btn-ghost" asp-action="Index">Limpar</a> }
+    </form>
+
+    @if (paged.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model='("phone", "Nenhum número cadastrado", "Autorize o número do WhatsApp da profissional para começar a usar o assistente.")' />
+    }
+    else
+    {
+        <div class="table-wrap"><table class="table">
+            <thead><tr>
+                <th><sort-link field="phone" sort="@q.Sort" dir="@q.Dir">Telefone</sort-link></th>
+                <th><sort-link field="user" sort="@q.Sort" dir="@q.Dir">Usuário</sort-link></th>
+                <th><sort-link field="status" sort="@q.Sort" dir="@q.Dir">Status</sort-link></th>
+                <th><sort-link field="created" sort="@q.Sort" dir="@q.Dir">Cadastro</sort-link></th>
+                <th class="actions">Ações</th>
+            </tr></thead>
+            <tbody>
+            @foreach (var a in paged.Items)
+            {
+                <tr>
+                    <td class="cell-main">@Fmt.Phone(a.PhoneNumber)</td>
+                    <td>@a.UserName</td>
+                    <td><badge tone="@(a.IsActive ? "success" : "neutral")">@(a.IsActive ? "Ativo" : "Inativo")</badge></td>
+                    <td>@AppTime.Format(a.CreatedAt, "dd/MM/yyyy")</td>
+                    <td class="actions">
+                        <div class="row-actions" style="justify-content:flex-end">
+                            <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@a.Id" title="Editar"><icon name="edit" /></a>
+                            <form asp-action="SetActive" asp-route-id="@a.Id" method="post" data-confirm="@(a.IsActive ? "Desativar este número? A conversa em andamento será encerrada." : "Ativar este número?")"
+                                  data-confirm-title="@(a.IsActive ? "Desativar número" : "Ativar número")" data-confirm-tone="@(a.IsActive ? "danger" : "primary")">
+                                <input type="hidden" name="active" value="@((!a.IsActive).ToString().ToLowerInvariant())" />
+                                <button class="btn btn-ghost btn-sm" title="@(a.IsActive ? "Desativar" : "Ativar")"><icon name="toggle" /></button>
+                            </form>
+                            <form asp-action="Delete" asp-route-id="@a.Id" method="post" data-confirm="Remover este número? As conversas e confirmações dele serão apagadas." data-confirm-title="Remover número">
+                                <button class="btn btn-ghost btn-sm" title="Remover"><icon name="trash" /></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody></table></div>
+        <pager model="@paged" />
+    }
+</div>

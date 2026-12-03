@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: prontuario_chatbot
+      POSTGRES_USER: prontuario
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina no .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prontuario -d prontuario_chatbot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # sem "ports": o banco NÃO é exposto fora da rede do Docker
+
+  web:
+    build: { context: ., args: { PROJECT: ProntuarioChatBot.Web } }
+    restart: unless-stopped
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment: &app-env
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=prontuario_chatbot;Username=prontuario;Password=${POSTGRES_PASSWORD}
+      Webhook__Secret: ${WEBHOOK_SECRET:?defina no .env}
+      Admin__ApiKey: ${ADMIN_API_KEY:-}
+      Seed__ProfessionalName: ${SEED_NAME:-Profissional}
+      Seed__ProfessionalEmail: ${SEED_EMAIL:?defina no .env}
+      Seed__ProfessionalPassword: ${SEED_PASSWORD:?defina no .env}
+      Seed__ProfessionalPhone: ${SEED_PHONE:?defina no .env}
+      Database__MigrateOnStartup: "true"
+
+  api:
+    build: { context: ., args: { PROJECT: ProntuarioChatBot.Api } }
+    restart: unless-stopped
+    depends_on:
+      - web   # o web aplica as migrações
+    environment:
+      <<: *app-env
+      Database__MigrateOnStartup: "false"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [web, api]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-77.216.186.72}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

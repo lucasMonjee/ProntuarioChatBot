@@ -1,0 +1,81 @@
+@model FillingListViewModel
+@{
+    ViewData["Title"] = "Anamneses";
+    ViewData["Subtitle"] = Model.PatientName is null ? "Fichas preenchidas e em andamento" : $"Anamneses de {Model.PatientName}";
+    var q = Model.Query;
+    var paged = Model.Page;
+    var filtered = !string.IsNullOrWhiteSpace(q.Search) || q.Status is not null || q.FormId is not null || q.PatientId is not null;
+}
+@section Actions {
+    @if (User.HasPermission(Permission.ConfigureForms)) { <a class="btn btn-ghost" asp-action="Forms"><icon name="settings" />Modelos de anamnese</a> }
+    @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-primary" asp-action="Start" asp-route-patientId="@q.PatientId"><icon name="plus" />Nova anamnese</a> }
+}
+
+<div class="card card-flush">
+    <form method="get" class="filters" data-autosubmit>
+        <input type="hidden" name="patientId" value="@q.PatientId" />
+        <div class="field field-grow">
+            <label for="search">Buscar</label>
+            <div class="search-box"><icon name="search" /><input id="search" name="search" value="@q.Search" class="input" placeholder="Paciente ou formulário" /></div>
+        </div>
+        <div class="field">
+            <label for="status">Situação</label>
+            <select id="status" name="status" class="input">
+                <option value="">Todas</option>
+                @foreach (var s in Enum.GetValues<FillingStatus>())
+                {
+                    <option value="@s" selected="@(q.Status == s)">@AnamnesisRules.StatusLabel(s)</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="formId">Formulário</label>
+            <select id="formId" name="formId" class="input">
+                <option value="">Todos</option>
+                @foreach (var f in Model.Forms)
+                {
+                    <option value="@f.Id" selected="@(q.FormId == f.Id)">@f.Name</option>
+                }
+            </select>
+        </div>
+        <input type="hidden" name="sort" value="@q.Sort" /><input type="hidden" name="dir" value="@q.Dir" />
+        <button class="btn btn-secondary" type="submit"><icon name="filter" />Filtrar</button>
+        @if (filtered) { <a class="btn btn-ghost" asp-action="Index">Limpar</a> }
+    </form>
+
+    @if (paged.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model='("clipboard", "Nenhuma anamnese encontrada", "Inicie uma nova anamnese para um paciente ou ajuste os filtros.")' />
+    }
+    else
+    {
+        <div class="table-wrap"><table class="table">
+            <thead><tr>
+                <th><sort-link field="patient" sort="@q.Sort" dir="@q.Dir">Paciente</sort-link></th>
+                <th>Formulário</th>
+                <th><sort-link field="status" sort="@q.Sort" dir="@q.Dir">Situação</sort-link></th>
+                <th>Respostas</th>
+                <th>Preenchida por</th>
+                <th><sort-link field="date" sort="@(q.Sort ?? "date")" dir="@(q.Sort is null ? "desc" : q.Dir)">Atualização</sort-link></th>
+                <th class="actions">Ações</th>
+            </tr></thead>
+            <tbody>
+            @foreach (var f in paged.Items)
+            {
+                <tr>
+                    <td><a class="cell-main" asp-controller="Patients" asp-action="Details" asp-route-id="@f.PatientId">@f.PatientName</a></td>
+                    <td>@f.FormName</td>
+                    <td><badge tone="@AnamnesisRules.StatusTone(f.Status)">@AnamnesisRules.StatusLabel(f.Status)</badge></td>
+                    <td>@f.Answers</td>
+                    <td>@f.AuthorName</td>
+                    <td>@AppTime.Format(f.UpdatedAt)</td>
+                    <td class="actions">
+                        <a class="btn btn-ghost btn-sm" asp-action="Filling" asp-route-id="@f.Id" title="Ver respostas"><icon name="eye" /></a>
+                        @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-ghost btn-sm" asp-action="Fill" asp-route-id="@f.Id" title="Preencher ou editar"><icon name="edit" /></a> }
+                    </td>
+                </tr>
+            }
+            </tbody></table></div>
+        <pager model="@paged" />
+    }
+</div>

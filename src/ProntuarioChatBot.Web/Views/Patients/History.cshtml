@@ -1,0 +1,39 @@
+@model PatientHistoryViewModel
+@{
+    ViewData["Title"] = "Histórico";
+    ViewData["Subtitle"] = Model.Patient.FullName;
+}
+@section Actions { <a class="btn btn-ghost" asp-action="Details" asp-route-id="@Model.Patient.Id"><icon name="chevron-left" />Voltar ao paciente</a> }
+<div class="card">
+    @if (Model.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model='("history", "Sem histórico", "Ainda não há registros para este paciente.")' />
+    }
+    else
+    {
+        <ul class="timeline">
+        @foreach (var i in Model.Items)
+        {
+            <li class="tl-@i.Kind">
+                <div class="when">@i.When.ToString("dd/MM/yyyy HH:mm")</div>
+                <div>
+                    @switch (i.Kind)
+                    {
+                        case "appointment":
+                            <a class="cell-main" asp-controller="Appointments" asp-action="Details" asp-route-id="@i.EntityId">@i.Title</a>
+                            break;
+                        case "anamnesis":
+                            <a class="cell-main" asp-controller="Anamnesis" asp-action="Filling" asp-route-id="@i.EntityId">@i.Title</a>
+                            break;
+                        default:
+                            <span class="cell-main">@i.Title</span>
+                            break;
+                    }
+                    @if (i.Status is not null) { <badge tone="info">@i.Status</badge> }
+                </div>
+                @if (!string.IsNullOrWhiteSpace(i.Detail)) { <div class="pre muted">@i.Detail</div> }
+            </li>
+        }
+        </ul>
+    }
+</div>

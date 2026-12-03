@@ -1,0 +1,34 @@
+@model ProntuarioChatBot.Application.Configuration.EvolutionOptions
+@{
+    ViewData["Title"] = "WhatsApp (Evolution API)";
+    ViewData["Subtitle"] = "Conexão usada para enviar as respostas do assistente";
+    var keySet = ViewData["KeySet"] as bool? ?? false;
+}
+@section Actions { <a class="btn btn-ghost" asp-action="Index"><icon name="chevron-left" />Configurações</a> }
+<div class="card">
+    <partial name="_ValidationSummary" />
+    <form method="post" novalidate asp-action="Evolution">
+        <div class="form-grid">
+            <form-field asp-for="BaseUrl" label="Endereço da Evolution API" placeholder="http://localhost:8080" />
+            <form-field asp-for="InstanceName" label="Nome da instância" />
+            <form-field asp-for="ApiKey" type="password" label="Chave da API" autocomplete="new-password"
+                        hint="@(keySet ? "Uma chave já está definida. Deixe em branco para mantê-la." : "Nenhuma chave definida ainda.")" />
+            <form-field asp-for="TimeoutSeconds" type="number" label="Tempo limite (segundos)" />
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary"><icon name="check" />Salvar</button></div>
+    </form>
+    @if (keySet)
+    {
+        <form asp-action="ClearEvolutionKey" method="post" data-confirm="Remover a chave da API? O assistente deixará de conseguir responder no WhatsApp." data-confirm-title="Remover chave" style="margin-top:.8rem">
+            <button type="submit" class="btn btn-ghost">Remover chave definida</button>
+        </form>
+    }
+</div>
+<div class="card">
+    <h2>Webhook de entrada</h2>
+    <p class="muted">Configure este endereço na Evolution API para receber as mensagens. O segredo do webhook fica no servidor (<code>Webhook:Secret</code>) e não é editável aqui.</p>
+    <dl class="dl">
+        <dt>Endereço</dt><dd><code>@ViewData["WebhookUrl"]</code></dd>
+        <dt>Segredo</dt><dd><badge tone="@((ViewData["WebhookSecretSet"] as bool? ?? false) ? "success" : "danger")">@((ViewData["WebhookSecretSet"] as bool? ?? false) ? "Definido no servidor" : "Não definido — todos os webhooks são rejeitados")</badge></dd>
+    </dl>
+</div>

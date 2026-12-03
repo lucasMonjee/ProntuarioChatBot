@@ -1,0 +1,17 @@
+@{
+    Layout = User.Identity?.IsAuthenticated == true ? "_Layout" : "_AuthLayout";
+    ViewData["Title"] = "Acesso negado";
+}
+<div class="@(User.Identity?.IsAuthenticated == true ? "card center-card" : "")">
+    <span class="empty-icon"><icon name="lock" /></span>
+    <h1>Acesso negado</h1>
+    <p class="muted">Você não tem permissão para acessar esta página. Se precisar dela, fale com o administrador do sistema.</p>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Voltar ao painel</a>
+    }
+    else
+    {
+        <a class="btn btn-primary" asp-action="Login">Ir para o login</a>
+    }
+</div>

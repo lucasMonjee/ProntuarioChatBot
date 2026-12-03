@@ -1,0 +1,48 @@
+@model AppointmentDetails
+@{
+    var a = Model.Appointment;
+    ViewData["Title"] = "Atendimento de " + a.ScheduledAt.ToString("dd/MM/yyyy HH:mm");
+    ViewData["Subtitle"] = Model.PatientName;
+}
+@section Actions {
+    <a class="btn btn-ghost" asp-action="Index" asp-route-patientId="@a.PatientId"><icon name="chevron-left" />Atendimentos do paciente</a>
+    <a class="btn btn-primary" asp-action="Edit" asp-route-id="@a.Id"><icon name="edit" />Editar</a>
+}
+<div class="split">
+    <div>
+        <div class="card">
+            <div class="card-head"><h2>Atendimento</h2>
+                <badge tone="@(a.Status == AppointmentStatus.Completed ? "success" : a.Status == AppointmentStatus.Scheduled ? "info" : "neutral")">@PatientService.StatusLabel(a.Status)</badge></div>
+            <dl class="dl">
+                <dt>Paciente</dt><dd><a asp-controller="Patients" asp-action="Details" asp-route-id="@a.PatientId">@Model.PatientName</a></dd>
+                <dt>Data e hora</dt><dd>@a.ScheduledAt.ToString("dd/MM/yyyy HH:mm")</dd>
+                <dt>Profissional</dt><dd>@Model.ProfessionalName</dd>
+                <dt>Descrição</dt><dd>@a.Description</dd>
+                <dt>Registrado em</dt><dd>@AppTime.Format(a.CreatedAt)</dd>
+                <dt>Atualizado em</dt><dd>@AppTime.Format(a.UpdatedAt)</dd>
+            </dl>
+        </div>
+        <div class="card">
+            <h2>Observações do profissional</h2>
+            @if (string.IsNullOrWhiteSpace(a.ProfessionalNotes)) { <p class="muted">Sem observações.</p> } else { <div class="pre">@a.ProfessionalNotes</div> }
+        </div>
+        <div class="card">
+            <h2>Evolução do paciente</h2>
+            @if (string.IsNullOrWhiteSpace(a.Evolution)) { <p class="muted">Sem evolução registrada.</p> } else { <div class="pre">@a.Evolution</div> }
+        </div>
+    </div>
+    <div>
+        <div class="card">
+            <h2>Situação</h2>
+            @foreach (var s in Enum.GetValues<AppointmentStatus>().Where(s => s != a.Status))
+            {
+                <form asp-action="SetStatus" asp-route-id="@a.Id" method="post" style="margin-bottom:.6rem"
+                      data-confirm="@(s == AppointmentStatus.Cancelled ? "Cancelar este atendimento? O registro é mantido no histórico." : $"Marcar como {PatientService.StatusLabel(s).ToLowerInvariant()}?")"
+                      data-confirm-title="Alterar situação" data-confirm-tone="@(s == AppointmentStatus.Cancelled ? "danger" : "primary")">
+                    <input type="hidden" name="status" value="@s" />
+                    <button type="submit" class="btn btn-ghost btn-block">Marcar como @PatientService.StatusLabel(s).ToLowerInvariant()</button>
+                </form>
+            }
+        </div>
+    </div>
+</div>

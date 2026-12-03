@@ -1,0 +1,110 @@
+@using ProntuarioChatBot.Application.Services
+@inject IRuntimeSettings RuntimeSettings
+@{
+    var platform = await RuntimeSettings.GetPlatformAsync();
+    var controller = (string?)ViewContext.RouteData.Values["controller"] ?? "";
+    string Active(params string[] names) => names.Contains(controller, StringComparer.OrdinalIgnoreCase) ? "active" : "";
+    var initials = string.Concat((User.DisplayName()).Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>@(ViewData["Title"] ?? "Início") · @platform.ClinicName</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<partial name="_Icons" />
+<div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Menu principal">
+        <a class="brand" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark"><icon name="heart" /></span>
+            <span class="brand-text"><strong>Prontuário</strong><small>@platform.ClinicName</small></span>
+        </a>
+        <nav class="nav">
+            <span class="nav-label">Principal</span>
+            <a class="nav-item @Active("Home")" asp-controller="Home" asp-action="Index"><icon name="dashboard" />Painel</a>
+            @if (User.HasPermission(Permission.ViewPatients))
+            {
+                <a class="nav-item @Active("Patients")" asp-controller="Patients" asp-action="Index"><icon name="users" />Pacientes</a>
+            }
+            @if (User.HasPermission(Permission.ManageAppointments))
+            {
+                <a class="nav-item @Active("Appointments")" asp-controller="Appointments" asp-action="Index"><icon name="calendar" />Atendimentos</a>
+            }
+            @if (User.HasPermission(Permission.ViewAnamnesis))
+            {
+                <a class="nav-item @Active("Anamnesis")" asp-controller="Anamnesis" asp-action="Index"><icon name="clipboard" />Anamneses</a>
+            }
+            @if (User.HasPermission(Permission.UseAI))
+            {
+                <a class="nav-item @Active("Ai")" asp-controller="Ai" asp-action="Index"><icon name="sparkles" />Assistente de IA</a>
+            }
+
+            @if (User.HasPermission(Permission.ManageUsers) || User.HasPermission(Permission.ManageWhatsApp) ||
+                 User.HasPermission(Permission.ManageKnowledgeBase) || User.HasPermission(Permission.ManageSettings))
+            {
+                <span class="nav-label">Administração</span>
+            }
+            @if (User.HasPermission(Permission.ManageUsers))
+            {
+                <a class="nav-item @Active("Users")" asp-controller="Users" asp-action="Index"><icon name="shield" />Usuários</a>
+            }
+            @if (User.HasPermission(Permission.ManageWhatsApp))
+            {
+                <a class="nav-item @Active("WhatsApp")" asp-controller="WhatsApp" asp-action="Index"><icon name="phone" />WhatsApp</a>
+            }
+            @if (User.HasPermission(Permission.ManageKnowledgeBase))
+            {
+                <a class="nav-item @Active("Knowledge")" asp-controller="Knowledge" asp-action="Index"><icon name="book" />Base de conhecimento</a>
+            }
+            @if (User.HasPermission(Permission.ManageSettings))
+            {
+                <a class="nav-item @Active("Settings")" asp-controller="Settings" asp-action="Index"><icon name="settings" />Configurações</a>
+            }
+        </nav>
+        <div class="sidebar-foot">Uso restrito a profissionais autorizados. Dados protegidos pela LGPD.</div>
+    </aside>
+    <div class="sidebar-scrim" id="sidebar-scrim"></div>
+
+    <div class="main">
+        <header class="topbar">
+            <button class="icon-btn only-mobile" id="sidebar-toggle" type="button" aria-label="Abrir menu"><icon name="menu" /></button>
+            <div class="topbar-title">@(ViewData["Title"] ?? "Início")</div>
+            <details class="user-menu">
+                <summary><span class="avatar">@initials</span><span class="user-name">@User.DisplayName()</span><icon name="chevron-down" /></summary>
+                <div class="user-menu-panel">
+                    <div class="user-menu-info"><strong>@User.DisplayName()</strong><small>@RolePermissions.RoleLabel(Enum.Parse<UserRole>(User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? nameof(UserRole.Assistant)))</small></div>
+                    <form asp-controller="Account" asp-action="Logout" method="post" data-no-loading>
+                        <button type="submit" class="menu-item"><icon name="logout" />Sair</button>
+                    </form>
+                </div>
+            </details>
+        </header>
+
+        <main class="content" id="content">
+            <div class="page-header">
+                <div>
+                    <h1>@ViewData["Title"]</h1>
+                    @if (ViewData["Subtitle"] is string subtitle)
+                    {
+                        <p class="page-subtitle">@subtitle</p>
+                    }
+                </div>
+                <div class="page-actions">@await RenderSectionAsync("Actions", required: false)</div>
+            </div>
+            @RenderBody()
+        </main>
+    </div>
+</div>
+
+<partial name="_Toasts" />
+<partial name="_ConfirmModal" />
+<div class="loading-overlay" id="loading" hidden><div class="spinner" role="status" aria-label="Carregando"></div></div>
+
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

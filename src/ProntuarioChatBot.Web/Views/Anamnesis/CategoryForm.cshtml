@@ -1,0 +1,19 @@
+@model CategoryFormViewModel
+@{
+    ViewData["Title"] = Model.CategoryId is null ? "Nova categoria" : "Editar categoria";
+    ViewData["Subtitle"] = Model.FormName;
+}
+<div class="card">
+    <partial name="_ValidationSummary" />
+    <form method="post" novalidate asp-action="@(Model.CategoryId is null ? "CategoryCreate" : "CategoryEdit")"
+          asp-route-formId="@(Model.CategoryId is null ? Model.FormId : null)" asp-route-id="@Model.CategoryId">
+        <div class="form-grid">
+            <form-field asp-for="Input.Name" label="Nome da categoria" class="span-2" placeholder="Ex.: Histórico de saúde" />
+            <form-field asp-for="Input.Description" type="textarea" rows="3" label="Descrição" class="span-2" />
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-ghost" asp-action="Design" asp-route-id="@Model.FormId">Cancelar</a>
+            <button type="submit" class="btn btn-primary"><icon name="check" />Salvar</button>
+        </div>
+    </form>
+</div>

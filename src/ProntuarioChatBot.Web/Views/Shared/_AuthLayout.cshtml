@@ -1,0 +1,39 @@
+@using ProntuarioChatBot.Application.Services
+@inject IRuntimeSettings RuntimeSettings
+@{
+    var platform = await RuntimeSettings.GetPlatformAsync();
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>@(ViewData["Title"] ?? "Acesso") · @platform.ClinicName</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="auth-body">
+<partial name="_Icons" />
+<div class="auth-shell">
+    <section class="auth-aside">
+        <div class="auth-brand"><span class="brand-mark"><icon name="heart" /></span><strong>Prontuário</strong></div>
+        <h2>Cuidado organizado,<br />informação segura.</h2>
+        <p>Pacientes, anamneses, atendimentos e assistente de IA em um só lugar, com acesso controlado e protegido pela LGPD.</p>
+        <ul class="auth-points">
+            <li><icon name="shield" />Acesso restrito por perfil e permissão</li>
+            <li><icon name="lock" />Dados sensíveis protegidos</li>
+            <li><icon name="clipboard" />Histórico completo do paciente</li>
+        </ul>
+    </section>
+    <section class="auth-panel">
+        <div class="auth-card">
+            <p class="auth-clinic">@platform.ClinicName</p>
+            @RenderBody()
+        </div>
+    </section>
+</div>
+<partial name="_Toasts" />
+<div class="loading-overlay" id="loading" hidden><div class="spinner" role="status" aria-label="Carregando"></div></div>
+<script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

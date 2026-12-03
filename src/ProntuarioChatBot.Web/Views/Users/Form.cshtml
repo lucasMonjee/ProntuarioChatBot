@@ -1,0 +1,42 @@
+@model ProntuarioChatBot.Application.Dtos.UserInput
+@{
+    var id = ViewData["UserId"] as Guid?;
+    var creating = id is null;
+    ViewData["Title"] = creating ? "Novo usuário" : "Editar usuário";
+    ViewData["Subtitle"] = "Dados de acesso, perfil e permissões";
+    var roles = Enum.GetValues<UserRole>().Select(r => new SelectListItem(RolePermissions.RoleLabel(r), r.ToString())).ToList();
+    var defaults = Enum.GetValues<UserRole>().ToDictionary(r => r.ToString(),
+        r => Enum.GetValues<Permission>().Where(p => p != Permission.None && (RolePermissions.DefaultsFor(r) & ~RolePermissions.AdministrativeMask).HasFlag(p)).Select(p => p.ToString()).ToArray());
+    var editable = Enum.GetValues<Permission>().Where(p => p != Permission.None && !RolePermissions.AdministrativeMask.HasFlag(p));
+}
+<div class="card">
+    <partial name="_ValidationSummary" />
+    <form method="post" novalidate asp-action="@(creating ? "Create" : "Edit")" asp-route-id="@id">
+        <div class="form-grid">
+            <form-field asp-for="Name" label="Nome completo" class="span-2" />
+            <form-field asp-for="Email" type="email" label="E-mail" autocomplete="off" />
+            <form-field asp-for="Phone" type="tel" label="Telefone" placeholder="(11) 99999-8888" />
+            <form-field asp-for="JobTitle" label="Cargo ou função" placeholder="Ex.: Psicóloga, Recepcionista" />
+            <form-field asp-for="Role" type="select" label="Perfil de acesso" items="roles" />
+            <form-field asp-for="Password" type="password" label="@(creating ? "Senha inicial" : "Nova senha")" hint="@(creating ? "Mínimo de 8 caracteres, com letras e números." : "Deixe em branco para manter a senha atual.")" autocomplete="new-password" />
+            <form-field asp-for="ConfirmPassword" type="password" label="Confirmar senha" autocomplete="new-password" />
+            <form-field asp-for="IsActive" type="checkbox" label="Conta ativa" class="span-2" />
+        </div>
+
+        <hr />
+        <h2>Permissões</h2>
+        <p class="muted">Marque o que este usuário pode fazer. Ao trocar o perfil, as permissões padrão dele são sugeridas. Administradores têm acesso total, inclusive à gestão de usuários, WhatsApp e configurações.</p>
+        <div class="checklist" id="permission-list" data-role-defaults='@Html.Raw(System.Text.Json.JsonSerializer.Serialize(defaults))'>
+            @foreach (var p in editable)
+            {
+                <label><input type="checkbox" name="PermissionNames" value="@p" checked="@Model.PermissionNames.Contains(p.ToString())" />@RolePermissions.Labels[p]</label>
+            }
+        </div>
+
+        <div class="form-actions">
+            <a class="btn btn-ghost" asp-action="@(creating ? "Index" : "Details")" asp-route-id="@id">Cancelar</a>
+            <button type="submit" class="btn btn-primary"><icon name="check" />Salvar</button>
+        </div>
+    </form>
+</div>
+@section Scripts { <script src="~/js/users.js" asp-append-version="true"></script> }

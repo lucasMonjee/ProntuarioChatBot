@@ -1,0 +1,15 @@
+@if (!ViewData.ModelState.IsValid && ViewData.ModelState.Values.Any(v => v.Errors.Count > 0))
+{
+    <div class="alert alert-danger" role="alert">
+        <icon name="alert" />
+        <div>
+            <strong>Não foi possível salvar.</strong>
+            <ul>
+                @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).Where(m => !string.IsNullOrWhiteSpace(m)).Distinct())
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        </div>
+    </div>
+}

@@ -1,0 +1,68 @@
+@model AppointmentListViewModel
+@{
+    ViewData["Title"] = "Atendimentos";
+    ViewData["Subtitle"] = Model.PatientName is null ? "Todos os atendimentos, do mais recente ao mais antigo" : $"Atendimentos de {Model.PatientName}";
+    var q = Model.Query;
+    var paged = Model.Page;
+    var filtered = !string.IsNullOrWhiteSpace(q.Search) || q.Status is not null || q.From is not null || q.To is not null || q.PatientId is not null;
+}
+@section Actions { <a class="btn btn-primary" asp-action="Create" asp-route-patientId="@q.PatientId"><icon name="plus" />Novo atendimento</a> }
+
+<div class="card card-flush">
+    <form method="get" class="filters" data-autosubmit>
+        <input type="hidden" name="patientId" value="@q.PatientId" />
+        <div class="field field-grow">
+            <label for="search">Buscar</label>
+            <div class="search-box"><icon name="search" /><input id="search" name="search" value="@q.Search" class="input" placeholder="Paciente ou descrição" /></div>
+        </div>
+        <div class="field">
+            <label for="status">Situação</label>
+            <select id="status" name="status" class="input">
+                <option value="">Todas</option>
+                @foreach (var s in Enum.GetValues<AppointmentStatus>())
+                {
+                    <option value="@s" selected="@(q.Status == s)">@PatientService.StatusLabel(s)</option>
+                }
+            </select>
+        </div>
+        <div class="field"><label for="from">De</label><input id="from" type="date" name="from" class="input" value="@q.From?.ToString("yyyy-MM-dd")" /></div>
+        <div class="field"><label for="to">Até</label><input id="to" type="date" name="to" class="input" value="@q.To?.ToString("yyyy-MM-dd")" /></div>
+        <input type="hidden" name="sort" value="@q.Sort" /><input type="hidden" name="dir" value="@q.Dir" />
+        <button class="btn btn-secondary" type="submit"><icon name="filter" />Filtrar</button>
+        @if (filtered) { <a class="btn btn-ghost" asp-action="Index">Limpar</a> }
+    </form>
+
+    @if (paged.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model='("calendar", "Nenhum atendimento encontrado", "Registre um atendimento ou ajuste os filtros.")' />
+    }
+    else
+    {
+        <div class="table-wrap"><table class="table">
+            <thead><tr>
+                <th><sort-link field="date" sort="@(q.Sort ?? "date")" dir="@(q.Sort is null ? "desc" : q.Dir)">Data e hora</sort-link></th>
+                <th><sort-link field="patient" sort="@q.Sort" dir="@q.Dir">Paciente</sort-link></th>
+                <th>Descrição</th>
+                <th>Profissional</th>
+                <th><sort-link field="status" sort="@q.Sort" dir="@q.Dir">Situação</sort-link></th>
+                <th class="actions">Ações</th>
+            </tr></thead>
+            <tbody>
+            @foreach (var a in paged.Items)
+            {
+                <tr>
+                    <td>@a.ScheduledAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td><a class="cell-main" asp-controller="Patients" asp-action="Details" asp-route-id="@a.PatientId">@a.PatientName</a></td>
+                    <td class="truncate">@a.Description</td>
+                    <td>@a.ProfessionalName</td>
+                    <td><badge tone="@(a.Status == AppointmentStatus.Completed ? "success" : a.Status == AppointmentStatus.Scheduled ? "info" : "neutral")">@PatientService.StatusLabel(a.Status)</badge></td>
+                    <td class="actions">
+                        <a class="btn btn-ghost btn-sm" asp-action="Details" asp-route-id="@a.Id" title="Detalhes"><icon name="eye" /></a>
+                        <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@a.Id" title="Editar"><icon name="edit" /></a>
+                    </td>
+                </tr>
+            }
+            </tbody></table></div>
+        <pager model="@paged" />
+    }
+</div>

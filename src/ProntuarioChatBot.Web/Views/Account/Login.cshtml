@@ -1,0 +1,24 @@
+@model LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Entrar";
+}
+<h1>Bem-vinda de volta</h1>
+<p class="muted">Entre com seu e-mail e senha para acessar o sistema.</p>
+
+<partial name="_ValidationSummary" />
+
+<form asp-action="Login" method="post" novalidate>
+    <input type="hidden" asp-for="ReturnUrl" />
+    <form-field asp-for="Email" type="email" label="E-mail" autocomplete="username" placeholder="voce@clinica.com" />
+    <div class="field">
+        <label asp-for="Password" class="required">Senha</label>
+        <div class="password-wrap">
+            <input asp-for="Password" class="input" autocomplete="current-password" />
+            <button type="button" class="icon-btn password-toggle" aria-label="Mostrar ou ocultar senha"><icon name="eye" /></button>
+        </div>
+        <span asp-validation-for="Password" class="field-error"></span>
+    </div>
+    <div class="form-actions" style="margin-top:1.1rem"><button type="submit" class="btn btn-primary btn-block">Entrar</button></div>
+</form>
+<div class="auth-links"><a asp-action="ForgotPassword">Esqueci minha senha</a></div>

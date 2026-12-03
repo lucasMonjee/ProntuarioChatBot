@@ -1,0 +1,69 @@
+@model IReadOnlyList<ChatListItem>
+@{
+    ViewData["Title"] = "Assistente de IA";
+    ViewData["Subtitle"] = "Converse sobre pacientes, peça análises e consulte a base de conhecimento";
+    var patients = (List<(Guid Id, string Name)>)ViewData["Patients"]!;
+    var selected = ViewData["PatientId"] as Guid?;
+    var analyses = Model.Where(c => c.Kind == ChatKind.Analysis).ToList();
+    var conversations = Model.Where(c => c.Kind == ChatKind.Chat).ToList();
+}
+<div class="alert alert-info"><icon name="shield" /><div>O assistente só enxerga os pacientes liberados para ele pelo administrador e <strong>nunca grava nada sem a sua confirmação</strong>. Respostas são apoio à decisão e não substituem a avaliação profissional.</div></div>
+
+<div class="split">
+    <div class="card">
+        <h2>Nova conversa</h2>
+        <form method="post" asp-action="New" data-no-loading>
+            <div class="field">
+                <label for="patientId">Paciente em foco (opcional)</label>
+                <select id="patientId" name="patientId" class="input">
+                    <option value="">Conversa geral (sem paciente)</option>
+                    @foreach (var p in patients)
+                    {
+                        <option value="@p.Id" selected="@(selected == p.Id)">@p.Name</option>
+                    }
+                </select>
+                @if (patients.Count == 0) { <small class="hint">Nenhum paciente liberado para o assistente ainda. Um administrador pode liberar em Pacientes → Acesso do assistente.</small> }
+            </div>
+            <div class="form-actions">
+                <button type="submit" formaction="@Url.Action("StartAnalysis")" class="btn btn-secondary" title="Gera uma análise estruturada do paciente selecionado"><icon name="activity" />Iniciar análise</button>
+                <button type="submit" class="btn btn-primary"><icon name="message" />Iniciar conversa</button>
+            </div>
+        </form>
+    </div>
+    <div class="card">
+        <h2>Análises anteriores</h2>
+        @if (analyses.Count == 0) { <p class="muted">Nenhuma análise realizada.</p> }
+        else
+        {
+            <ul class="list">
+            @foreach (var a in analyses)
+            {
+                <li><div><a class="cell-main" asp-action="Chat" asp-route-id="@a.Id">@a.Title</a><span class="cell-sub">@AppTime.Format(a.UpdatedAt)</span></div></li>
+            }
+            </ul>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <h2>Histórico de conversas</h2>
+    @if (conversations.Count == 0)
+    {
+        <partial name="_EmptyState" model='("message", "Nenhuma conversa ainda", "Inicie uma conversa para começar.")' />
+    }
+    else
+    {
+        <ul class="list">
+        @foreach (var c in conversations)
+        {
+            <li>
+                <div><a class="cell-main" asp-action="Chat" asp-route-id="@c.Id">@c.Title</a>
+                    <span class="cell-sub">@(c.PatientName is null ? "Conversa geral" : "Paciente: " + c.PatientName) · @AppTime.Format(c.UpdatedAt)</span></div>
+                <form asp-action="Delete" asp-route-id="@c.Id" method="post" data-confirm="Excluir esta conversa? Esta ação não pode ser desfeita." data-confirm-title="Excluir conversa">
+                    <button class="btn btn-ghost btn-sm" title="Excluir"><icon name="trash" /></button>
+                </form>
+            </li>
+        }
+        </ul>
+    }
+</div>

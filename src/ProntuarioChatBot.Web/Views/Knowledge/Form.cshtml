@@ -1,0 +1,26 @@
+@model KnowledgeInput
+@{
+    var id = ViewData["DocId"] as Guid?;
+    ViewData["Title"] = id is null ? "Novo documento" : "Editar documento";
+    ViewData["Subtitle"] = "Texto de apoio consultado pelo assistente de IA";
+}
+<div class="card">
+    <partial name="_ValidationSummary" />
+    <form method="post" novalidate enctype="multipart/form-data" asp-action="@(id is null ? "Create" : "Edit")" asp-route-id="@id">
+        <div class="form-grid">
+            <form-field asp-for="Title" label="Título" class="span-2" />
+            <form-field asp-for="Category" label="Categoria" placeholder="Ex.: Protocolos, Orientações ao paciente" />
+            <div class="field">
+                <label for="file">Importar arquivo de texto</label>
+                <input id="file" name="file" type="file" accept=".txt,.md,text/plain,text/markdown" class="input" />
+                <small class="hint">.txt ou .md (até 1 MB). Substitui o conteúdo digitado.</small>
+            </div>
+            <form-field asp-for="Content" type="textarea" rows="14" label="Conteúdo" class="span-2" />
+            <form-field asp-for="IsActive" type="checkbox" label="Disponível para o assistente" class="span-2" />
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-ghost" asp-action="Index">Cancelar</a>
+            <button type="submit" class="btn btn-primary"><icon name="check" />Salvar</button>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ProntuarioChatBot.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ProntuarioChatBot.Application\ProntuarioChatBot.Application.csproj" />
+    <ProjectReference Include="..\ProntuarioChatBot.Infrastructure\ProntuarioChatBot.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="ProntuarioChatBot.Domain" />
+    <Using Include="ProntuarioChatBot.Application.Abstractions" />
+    <Using Include="ProntuarioChatBot.Application.Common" />
+    <Using Include="ProntuarioChatBot.Application.Dtos" />
+  </ItemGroup>
+
+</Project>

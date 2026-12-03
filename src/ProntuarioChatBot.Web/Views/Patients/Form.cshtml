@@ -1,0 +1,24 @@
+@model ProntuarioChatBot.Application.Dtos.PatientInput
+@{
+    var id = ViewData["PatientId"] as Guid?;
+    ViewData["Title"] = id is null ? "Novo paciente" : "Editar paciente";
+    ViewData["Subtitle"] = id is null ? "Preencha os dados do cadastro" : "Atualize os dados do cadastro";
+    var statuses = new List<SelectListItem> { new("Ativo", nameof(PatientStatus.Active)), new("Inativo", nameof(PatientStatus.Inactive)) };
+}
+<div class="card">
+    <partial name="_ValidationSummary" />
+    <form method="post" novalidate asp-action="@(id is null ? "Create" : "Edit")" asp-route-id="@id">
+        <div class="form-grid">
+            <form-field asp-for="FullName" label="Nome completo" class="span-2" autocomplete="off" />
+            <form-field asp-for="Cpf" label="CPF" hint="Opcional — informe apenas se for coletado." placeholder="000.000.000-00" />
+            <form-field asp-for="BirthDate" type="date" label="Data de nascimento" />
+            <form-field asp-for="Phone" type="tel" label="Telefone" placeholder="(11) 99999-8888" />
+            <form-field asp-for="Email" type="email" label="E-mail" />
+            <form-field asp-for="Status" type="select" label="Situação" items="statuses" />
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-ghost" asp-action="@(id is null ? "Index" : "Details")" asp-route-id="@id">Cancelar</a>
+            <button type="submit" class="btn btn-primary"><icon name="check" />Salvar</button>
+        </div>
+    </form>
+</div>

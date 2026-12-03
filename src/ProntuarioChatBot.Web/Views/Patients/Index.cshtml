@@ -1,0 +1,81 @@
+@model PatientListViewModel
+@{
+    ViewData["Title"] = "Pacientes";
+    ViewData["Subtitle"] = "Cadastro e consulta de pacientes";
+    var q = Model.Query;
+    var paged = Model.Page;
+    var filtered = !string.IsNullOrWhiteSpace(q.Search) || q.Status is not null;
+}
+@section Actions {
+    @if (User.HasPermission(Permission.EditPatients))
+    {
+        <a class="btn btn-primary" asp-action="Create"><icon name="user-plus" />Novo paciente</a>
+    }
+}
+
+<div class="card card-flush">
+    <form method="get" class="filters" data-autosubmit>
+        <div class="field field-grow">
+            <label for="search">Buscar</label>
+            <div class="search-box"><icon name="search" /><input id="search" name="search" value="@q.Search" class="input" placeholder="Nome, CPF, telefone ou e-mail" /></div>
+        </div>
+        <div class="field">
+            <label for="status">Situação</label>
+            <select id="status" name="status" class="input">
+                <option value="">Todas</option>
+                <option value="Active" selected="@(q.Status == PatientStatus.Active)">Ativos</option>
+                <option value="Inactive" selected="@(q.Status == PatientStatus.Inactive)">Inativos</option>
+            </select>
+        </div>
+        <input type="hidden" name="sort" value="@q.Sort" /><input type="hidden" name="dir" value="@q.Dir" />
+        <button class="btn btn-secondary" type="submit"><icon name="filter" />Filtrar</button>
+        @if (filtered) { <a class="btn btn-ghost" asp-action="Index">Limpar</a> }
+    </form>
+
+    @if (paged.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model='("users", filtered ? "Nenhum paciente encontrado" : "Nenhum paciente cadastrado", filtered ? "Ajuste a busca ou os filtros." : "Cadastre o primeiro paciente para começar.")' />
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th><sort-link field="name" sort="@q.Sort" dir="@q.Dir">Nome completo</sort-link></th>
+                        <th>CPF</th>
+                        <th><sort-link field="phone" sort="@q.Sort" dir="@q.Dir">Telefone</sort-link></th>
+                        <th><sort-link field="email" sort="@q.Sort" dir="@q.Dir">E-mail</sort-link></th>
+                        <th><sort-link field="created" sort="@q.Sort" dir="@q.Dir">Cadastro</sort-link></th>
+                        <th><sort-link field="status" sort="@q.Sort" dir="@q.Dir">Situação</sort-link></th>
+                        <th class="actions">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var p in paged.Items)
+                {
+                    <tr>
+                        <td><code>@Fmt.ShortId(p.Id)</code></td>
+                        <td><a class="cell-main" asp-action="Details" asp-route-id="@p.Id">@p.FullName</a></td>
+                        <td>@Fmt.CpfMasked(p.Cpf)</td>
+                        <td>@Fmt.Phone(p.Phone)</td>
+                        <td>@(p.Email ?? "—")</td>
+                        <td>@AppTime.Format(p.CreatedAt, "dd/MM/yyyy")</td>
+                        <td><badge tone="@(p.Status == PatientStatus.Active ? "success" : "neutral")">@(p.Status == PatientStatus.Active ? "Ativo" : "Inativo")</badge></td>
+                        <td class="actions">
+                            <a class="btn btn-ghost btn-sm" asp-action="Details" asp-route-id="@p.Id" title="Visualizar"><icon name="eye" /></a>
+                            @if (User.HasPermission(Permission.EditPatients))
+                            {
+                                <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@p.Id" title="Editar"><icon name="edit" /></a>
+                            }
+                            <a class="btn btn-ghost btn-sm" asp-action="History" asp-route-id="@p.Id" title="Histórico"><icon name="history" /></a>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <pager model="@paged" />
+    }
+</div>

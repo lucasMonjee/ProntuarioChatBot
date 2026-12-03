@@ -1,0 +1,25 @@
+@model AppointmentFormViewModel
+@{
+    var creating = Model.Id is null;
+    ViewData["Title"] = creating ? "Novo atendimento" : "Editar atendimento";
+    ViewData["Subtitle"] = "Registro do atendimento, observações e evolução do paciente";
+    var patients = Model.Patients.Select(p => new SelectListItem(p.Name, p.Id.ToString())).ToList();
+    var statuses = Enum.GetValues<AppointmentStatus>().Select(s => new SelectListItem(PatientService.StatusLabel(s), s.ToString())).ToList();
+}
+<div class="card">
+    <partial name="_ValidationSummary" />
+    <form method="post" novalidate asp-action="@(creating ? "Create" : "Edit")" asp-route-id="@Model.Id">
+        <div class="form-grid">
+            <form-field asp-for="Input.PatientId" type="select" label="Paciente" items="patients" option-label="Selecione…" class="span-2" />
+            <form-field asp-for="Input.ScheduledAt" type="datetime-local" label="Data e hora" />
+            <form-field asp-for="Input.Status" type="select" label="Situação" items="statuses" />
+            <form-field asp-for="Input.Description" label="Descrição do atendimento" class="span-2" placeholder="Ex.: Sessão de acompanhamento" />
+            <form-field asp-for="Input.ProfessionalNotes" type="textarea" rows="5" label="Observações do profissional" class="span-2" />
+            <form-field asp-for="Input.Evolution" type="textarea" rows="5" label="Evolução do paciente" class="span-2" />
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-ghost" asp-action="@(creating ? "Index" : "Details")" asp-route-id="@Model.Id">Cancelar</a>
+            <button type="submit" class="btn btn-primary"><icon name="check" />Salvar</button>
+        </div>
+    </form>
+</div>

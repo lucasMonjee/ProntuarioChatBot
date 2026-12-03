@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ProntuarioChatBot.Web</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Necessário apenas para `dotnet ef` usar este projeto como host de design-time. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.*">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ProntuarioChatBot.Application\ProntuarioChatBot.Application.csproj" />
+    <ProjectReference Include="..\ProntuarioChatBot.Infrastructure\ProntuarioChatBot.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="ProntuarioChatBot.Domain" />
+    <Using Include="ProntuarioChatBot.Application.Abstractions" />
+    <Using Include="ProntuarioChatBot.Application.Common" />
+    <Using Include="ProntuarioChatBot.Application.Dtos" />
+    <Using Include="ProntuarioChatBot.Web.Common" />
+  </ItemGroup>
+
+</Project>

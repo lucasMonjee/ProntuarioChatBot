@@ -1,0 +1,16 @@
+@{
+    var toasts = new (string Key, string Tone)[] { ("Success", "success"), ("Error", "danger"), ("Warning", "warning"), ("Info", "info") };
+}
+<div class="toast-host" id="toast-host" aria-live="polite">
+    @foreach (var (key, tone) in toasts)
+    {
+        if (TempData[key] is string message && !string.IsNullOrWhiteSpace(message))
+        {
+            <div class="toast toast-@tone" role="status">
+                <icon name="@(tone == "success" ? "check" : tone == "info" ? "info" : "alert")" />
+                <span>@message</span>
+                <button type="button" class="toast-close" aria-label="Fechar"><icon name="x" /></button>
+            </div>
+        }
+    }
+</div>

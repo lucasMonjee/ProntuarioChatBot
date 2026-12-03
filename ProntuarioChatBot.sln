@@ -1,0 +1,64 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{C2F4FEA4-14CC-4DAE-8CA4-B660DC6627D8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProntuarioChatBot.Domain", "src\ProntuarioChatBot.Domain\ProntuarioChatBot.Domain.csproj", "{0D54A1C0-9CF9-42F4-B25D-5E314F34CAA5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProntuarioChatBot.Application", "src\ProntuarioChatBot.Application\ProntuarioChatBot.Application.csproj", "{7F0989CC-CD05-4691-A292-97157E2AC4C3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProntuarioChatBot.Infrastructure", "src\ProntuarioChatBot.Infrastructure\ProntuarioChatBot.Infrastructure.csproj", "{87F07F8B-3C19-45E6-90A3-DEC9277CE60E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProntuarioChatBot.Web", "src\ProntuarioChatBot.Web\ProntuarioChatBot.Web.csproj", "{B4F5590F-980E-43E7-AB58-BF2E0638960C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProntuarioChatBot.Api", "src\ProntuarioChatBot.Api\ProntuarioChatBot.Api.csproj", "{0272ECA4-B53F-4BB6-93F6-10DADCD3A392}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{B06A0AAC-AC2D-4BFE-A289-1CA398598655}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ProntuarioChatBot.Tests", "tests\ProntuarioChatBot.Tests\ProntuarioChatBot.Tests.csproj", "{7F8D81E0-63CB-4AB4-80D2-D7E89FB034BD}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{0D54A1C0-9CF9-42F4-B25D-5E314F34CAA5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0D54A1C0-9CF9-42F4-B25D-5E314F34CAA5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0D54A1C0-9CF9-42F4-B25D-5E314F34CAA5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0D54A1C0-9CF9-42F4-B25D-5E314F34CAA5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7F0989CC-CD05-4691-A292-97157E2AC4C3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7F0989CC-CD05-4691-A292-97157E2AC4C3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7F0989CC-CD05-4691-A292-97157E2AC4C3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7F0989CC-CD05-4691-A292-97157E2AC4C3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{87F07F8B-3C19-45E6-90A3-DEC9277CE60E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{87F07F8B-3C19-45E6-90A3-DEC9277CE60E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{87F07F8B-3C19-45E6-90A3-DEC9277CE60E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{87F07F8B-3C19-45E6-90A3-DEC9277CE60E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B4F5590F-980E-43E7-AB58-BF2E0638960C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B4F5590F-980E-43E7-AB58-BF2E0638960C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B4F5590F-980E-43E7-AB58-BF2E0638960C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B4F5590F-980E-43E7-AB58-BF2E0638960C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0272ECA4-B53F-4BB6-93F6-10DADCD3A392}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0272ECA4-B53F-4BB6-93F6-10DADCD3A392}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0272ECA4-B53F-4BB6-93F6-10DADCD3A392}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0272ECA4-B53F-4BB6-93F6-10DADCD3A392}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7F8D81E0-63CB-4AB4-80D2-D7E89FB034BD}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7F8D81E0-63CB-4AB4-80D2-D7E89FB034BD}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7F8D81E0-63CB-4AB4-80D2-D7E89FB034BD}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7F8D81E0-63CB-4AB4-80D2-D7E89FB034BD}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{0D54A1C0-9CF9-42F4-B25D-5E314F34CAA5} = {C2F4FEA4-14CC-4DAE-8CA4-B660DC6627D8}
+		{7F0989CC-CD05-4691-A292-97157E2AC4C3} = {C2F4FEA4-14CC-4DAE-8CA4-B660DC6627D8}
+		{87F07F8B-3C19-45E6-90A3-DEC9277CE60E} = {C2F4FEA4-14CC-4DAE-8CA4-B660DC6627D8}
+		{B4F5590F-980E-43E7-AB58-BF2E0638960C} = {C2F4FEA4-14CC-4DAE-8CA4-B660DC6627D8}
+		{0272ECA4-B53F-4BB6-93F6-10DADCD3A392} = {C2F4FEA4-14CC-4DAE-8CA4-B660DC6627D8}
+		{7F8D81E0-63CB-4AB4-80D2-D7E89FB034BD} = {B06A0AAC-AC2D-4BFE-A289-1CA398598655}
+	EndGlobalSection
+EndGlobal

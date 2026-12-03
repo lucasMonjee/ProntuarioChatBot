@@ -1,0 +1,40 @@
+@model IReadOnlyList<ProntuarioChatBot.Application.Dtos.FormListItem>
+@{
+    ViewData["Title"] = "Modelos de anamnese";
+    ViewData["Subtitle"] = "Configure formulários, categorias e perguntas";
+}
+@section Actions {
+    <a class="btn btn-ghost" asp-action="Index"><icon name="chevron-left" />Anamneses</a>
+    <a class="btn btn-primary" asp-action="FormCreate"><icon name="plus" />Novo formulário</a>
+}
+<div class="card card-flush">
+    @if (Model.Count == 0)
+    {
+        <partial name="_EmptyState" model='("clipboard", "Nenhum formulário cadastrado", "Crie um formulário do zero ou comece pelo modelo de exemplo.")' />
+        <form asp-action="CreateSample" method="post" style="text-align:center;padding-bottom:1.5rem">
+            <button type="submit" class="btn btn-secondary"><icon name="sparkles" />Criar modelo de exemplo</button>
+        </form>
+    }
+    else
+    {
+        <div class="table-wrap"><table class="table">
+            <thead><tr><th>Formulário</th><th>Categorias</th><th>Perguntas ativas</th><th>Preenchimentos</th><th>Status</th><th>Atualizado em</th><th class="actions">Ações</th></tr></thead>
+            <tbody>
+            @foreach (var f in Model)
+            {
+                <tr>
+                    <td><a class="cell-main" asp-action="Design" asp-route-id="@f.Id">@f.Name</a>@if (!string.IsNullOrWhiteSpace(f.Description)) { <span class="cell-sub">@f.Description</span> }</td>
+                    <td>@f.Categories</td>
+                    <td>@f.Questions</td>
+                    <td>@f.Fillings</td>
+                    <td><badge tone="@(f.IsActive ? "success" : "neutral")">@(f.IsActive ? "Ativo" : "Inativo")</badge></td>
+                    <td>@AppTime.Format(f.UpdatedAt)</td>
+                    <td class="actions">
+                        <a class="btn btn-ghost btn-sm" asp-action="Design" asp-route-id="@f.Id" title="Montar formulário"><icon name="edit" /></a>
+                        <a class="btn btn-ghost btn-sm" asp-action="FormEdit" asp-route-id="@f.Id" title="Dados do formulário"><icon name="settings" /></a>
+                    </td>
+                </tr>
+            }
+            </tbody></table></div>
+    }
+</div>

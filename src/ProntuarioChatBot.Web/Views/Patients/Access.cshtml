@@ -1,0 +1,35 @@
+@model PatientAccessViewModel
+@{
+    ViewData["Title"] = "Acesso do assistente de IA";
+    ViewData["Subtitle"] = Model.Patient.FullName;
+}
+@section Actions { <a class="btn btn-ghost" asp-action="Details" asp-route-id="@Model.Patient.Id"><icon name="chevron-left" />Voltar ao paciente</a> }
+<div class="alert alert-info"><icon name="info" /><div>O assistente de IA só consulta ou altera este paciente para os usuários marcados abaixo. Por padrão o acesso é <strong>negado</strong>; quem cadastra o paciente recebe acesso automaticamente.</div></div>
+<div class="card card-flush">
+    @if (Model.Rows.Count == 0)
+    {
+        <partial name="_EmptyState" model='("shield", "Nenhum usuário habilitado", "Habilite o uso do agente nos usuários para conceder acesso.")' />
+    }
+    else
+    {
+        <div class="table-wrap"><table class="table">
+            <thead><tr><th>Usuário</th><th>Perfil</th><th>Consultar</th><th>Alterar</th><th class="actions"></th></tr></thead>
+            <tbody>
+            @foreach (var r in Model.Rows)
+            {
+                <tr>
+                    <td><span class="cell-main">@r.UserName</span></td>
+                    <td>@RolePermissions.RoleLabel(r.Role)</td>
+                    <td><input class="check" type="checkbox" name="canRead" value="true" form="f-@r.UserId" checked="@r.CanRead" aria-label="Consultar" /></td>
+                    <td><input class="check" type="checkbox" name="canWrite" value="true" form="f-@r.UserId" checked="@r.CanWrite" aria-label="Alterar" /></td>
+                    <td class="actions">
+                        <form id="f-@r.UserId" method="post" asp-action="Access" asp-route-id="@Model.Patient.Id" class="inline-form">
+                            <input type="hidden" name="userId" value="@r.UserId" />
+                            <button class="btn btn-secondary btn-sm" type="submit">Salvar</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody></table></div>
+    }
+</div>

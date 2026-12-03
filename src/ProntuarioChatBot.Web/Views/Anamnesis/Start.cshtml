@@ -1,0 +1,44 @@
+@model StartAnamnesisViewModel
+@{
+    ViewData["Title"] = "Nova anamnese";
+    ViewData["Subtitle"] = "Escolha o paciente e o formulário a preencher";
+}
+<div class="card">
+    <partial name="_ValidationSummary" />
+    @if (Model.Forms.Count == 0)
+    {
+        <partial name="_EmptyState" model='("clipboard", "Nenhum formulário ativo", "Crie ou ative um formulário de anamnese para começar.")' />
+        @if (User.HasPermission(Permission.ConfigureForms)) { <p style="text-align:center"><a class="btn btn-primary" asp-action="Forms">Configurar formulários</a></p> }
+    }
+    else
+    {
+        <form method="post" asp-action="Start">
+            <div class="form-grid">
+                <div class="field span-2">
+                    <label for="patientId" class="required">Paciente</label>
+                    <select id="patientId" name="patientId" class="input">
+                        <option value="">Selecione…</option>
+                        @foreach (var p in Model.Patients)
+                        {
+                            <option value="@p.Id" selected="@(Model.PatientId == p.Id)">@p.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="field span-2">
+                    <label for="formId" class="required">Formulário</label>
+                    <select id="formId" name="formId" class="input">
+                        <option value="">Selecione…</option>
+                        @foreach (var f in Model.Forms)
+                        {
+                            <option value="@f.Id" selected="@(Model.FormId == f.Id)">@f.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <a class="btn btn-ghost" asp-action="Index">Cancelar</a>
+                <button type="submit" class="btn btn-primary"><icon name="clipboard" />Iniciar preenchimento</button>
+            </div>
+        </form>
+    }
+</div>

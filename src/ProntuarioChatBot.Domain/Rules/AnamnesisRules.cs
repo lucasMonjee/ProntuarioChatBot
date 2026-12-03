@@ -1,0 +1,33 @@
+namespace ProntuarioChatBot.Domain;
+
+/// <summary>Regras e rótulos da anamnese: opções, tipos de pergunta e situação do preenchimento.</summary>
+public static class AnamnesisRules
+{
+    public static IReadOnlyList<string> SplitOptions(string? options) =>
+        (options ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+    public static bool UsesOptions(QuestionType t) => t is QuestionType.SingleChoice or QuestionType.MultipleChoice;
+
+    public static string TypeLabel(QuestionType t) => t switch
+    {
+        QuestionType.ShortText => "Texto curto", QuestionType.LongText => "Texto longo", QuestionType.YesNo => "Sim ou não",
+        QuestionType.SingleChoice => "Escolha única", QuestionType.MultipleChoice => "Múltipla escolha",
+        QuestionType.Number => "Número", QuestionType.Date => "Data", _ => t.ToString(),
+    };
+
+    public static string StatusLabel(FillingStatus s) => s switch
+    {
+        FillingStatus.Completed => "Concluída", FillingStatus.InProgress => "Em andamento", _ => "Pendente",
+    };
+
+    public static string StatusTone(FillingStatus s) => s switch
+    {
+        FillingStatus.Completed => "success", FillingStatus.InProgress => "warning", _ => "neutral",
+    };
+
+    public static string Join(IEnumerable<string> values) => string.Join("\n", values);
+
+    public static string[] Split(string? stored) =>
+        string.IsNullOrEmpty(stored) ? [] : stored.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+}

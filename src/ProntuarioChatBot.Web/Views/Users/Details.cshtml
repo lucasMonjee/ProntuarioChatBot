@@ -1,0 +1,58 @@
+@model UserDetailsViewModel
+@{
+    var u = Model.User;
+    ViewData["Title"] = u.Name;
+    ViewData["Subtitle"] = $"Usuário {Fmt.ShortId(u.Id)} · {RolePermissions.RoleLabel(u.Role)}";
+}
+@section Actions {
+    <a class="btn btn-ghost" asp-action="Index"><icon name="chevron-left" />Voltar</a>
+    <a class="btn btn-primary" asp-action="Edit" asp-route-id="@u.Id"><icon name="edit" />Editar</a>
+}
+<div class="split">
+    <div>
+        <div class="card">
+            <div class="card-head"><h2>Dados do usuário</h2><badge tone="@(u.IsActive ? "success" : "neutral")">@(u.IsActive ? "Ativo" : "Inativo")</badge></div>
+            <dl class="dl">
+                <dt>Nome completo</dt><dd>@u.Name</dd>
+                <dt>E-mail</dt><dd>@u.Email</dd>
+                <dt>Telefone</dt><dd>@Fmt.Phone(u.Phone)</dd>
+                <dt>Cargo ou função</dt><dd>@(u.JobTitle ?? "—")</dd>
+                <dt>Perfil de acesso</dt><dd>@RolePermissions.RoleLabel(u.Role)</dd>
+                <dt>Cadastro</dt><dd>@AppTime.Format(u.CreatedAt)</dd>
+                <dt>Último acesso</dt><dd>@AppTime.Format(u.LastLoginAt)</dd>
+            </dl>
+        </div>
+        <div class="card">
+            <h2>Permissões</h2>
+            <ul class="list">
+                @foreach (var p in Enum.GetValues<Permission>().Where(p => p != Permission.None))
+                {
+                    var has = Model.Permissions.Contains(p);
+                    <li><span>@RolePermissions.Labels[p]</span><badge tone="@(has ? "success" : "neutral")">@(has ? "Permitido" : "Não permitido")</badge></li>
+                }
+            </ul>
+        </div>
+    </div>
+    <div>
+        <div class="card">
+            <h2>Conta</h2>
+            @if (Model.IsSelf)
+            {
+                <p class="muted">Esta é a sua conta: não é possível desativá-la por aqui.</p>
+            }
+            else
+            {
+                <form asp-action="SetActive" asp-route-id="@u.Id" method="post"
+                      data-confirm="@(u.IsActive ? "Desativar este usuário? Ele perderá o acesso imediatamente." : "Ativar este usuário?")"
+                      data-confirm-title="@(u.IsActive ? "Desativar usuário" : "Ativar usuário")">
+                    <input type="hidden" name="active" value="@((!u.IsActive).ToString().ToLowerInvariant())" />
+                    <button type="submit" class="btn btn-ghost btn-block">@(u.IsActive ? "Desativar usuário" : "Ativar usuário")</button>
+                </form>
+            }
+            <form asp-action="SendResetLink" asp-route-id="@u.Id" method="post" style="margin-top:.7rem"
+                  data-confirm="Enviar ao usuário um e-mail com o link para redefinir a senha?" data-confirm-title="Redefinir senha" data-confirm-tone="primary" data-confirm-ok="Enviar link">
+                <button type="submit" class="btn btn-ghost btn-block"><icon name="mail" />Enviar link de redefinição</button>
+            </form>
+        </div>
+    </div>
+</div>

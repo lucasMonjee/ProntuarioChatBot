@@ -1,0 +1,84 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Painel";
+    ViewData["Subtitle"] = $"Olá, {User.DisplayName().Split(' ')[0]}! Veja o resumo da clínica.";
+    var d = Model.Data;
+}
+
+<div class="grid grid-4" style="margin-bottom:1.25rem">
+    @if (Model.ShowPatients)
+    {
+        <div class="card stat"><span class="stat-icon"><icon name="users" /></span><div><div class="stat-value">@d.TotalPatients</div><div class="stat-label">Pacientes cadastrados</div></div></div>
+        <div class="card stat"><span class="stat-icon tone-accent"><icon name="user-plus" /></span><div><div class="stat-value">@d.NewPatients</div><div class="stat-label">Novos pacientes (30 dias)</div></div></div>
+    }
+    @if (Model.ShowAppointments)
+    {
+        <div class="card stat"><span class="stat-icon tone-info"><icon name="calendar" /></span><div><div class="stat-value">@d.TotalAppointments</div><div class="stat-label">Atendimentos (@d.AppointmentsThisMonth neste mês)</div></div></div>
+    }
+    @if (Model.ShowAnamnesis)
+    {
+        <div class="card stat"><span class="stat-icon tone-warning"><icon name="clipboard" /></span><div><div class="stat-value">@d.PendingAnamneses</div><div class="stat-label">Anamneses pendentes</div></div></div>
+        <div class="card stat"><span class="stat-icon tone-success"><icon name="check" /></span><div><div class="stat-value">@d.CompletedAnamneses</div><div class="stat-label">Anamneses concluídas</div></div></div>
+    }
+</div>
+
+<div class="card">
+    <h2>Acesso rápido</h2>
+    <div class="grid grid-4">
+        @if (User.HasPermission(Permission.EditPatients)) { <a class="quick" asp-controller="Patients" asp-action="Create"><icon name="user-plus" />Novo paciente</a> }
+        @if (User.HasPermission(Permission.ManageAppointments)) { <a class="quick" asp-controller="Appointments" asp-action="Create"><icon name="calendar" />Novo atendimento</a> }
+        @if (User.HasPermission(Permission.ViewAnamnesis)) { <a class="quick" asp-controller="Anamnesis" asp-action="Index"><icon name="clipboard" />Anamneses</a> }
+        @if (User.HasPermission(Permission.UseAI)) { <a class="quick" asp-controller="Ai" asp-action="Index"><icon name="sparkles" />Assistente de IA</a> }
+        @if (User.HasPermission(Permission.ViewPatients)) { <a class="quick" asp-controller="Patients" asp-action="Index"><icon name="users" />Pacientes</a> }
+        @if (User.HasPermission(Permission.ManageWhatsApp)) { <a class="quick" asp-controller="WhatsApp" asp-action="Index"><icon name="phone" />WhatsApp</a> }
+        @if (User.HasPermission(Permission.ManageUsers)) { <a class="quick" asp-controller="Users" asp-action="Index"><icon name="shield" />Usuários</a> }
+        @if (User.HasPermission(Permission.ManageSettings)) { <a class="quick" asp-controller="Settings" asp-action="Index"><icon name="settings" />Configurações</a> }
+    </div>
+</div>
+
+<div class="grid grid-2">
+    @if (Model.ShowAppointments)
+    {
+        <div class="card">
+            <div class="card-head"><h2>Atendimentos recentes</h2><a asp-controller="Appointments" asp-action="Index">Ver todos</a></div>
+            @if (d.RecentAppointments.Count == 0)
+            {
+                <partial name="_EmptyState" model='("calendar", "Nenhum atendimento ainda", "Os atendimentos registrados aparecerão aqui.")' />
+            }
+            else
+            {
+                <ul class="list">
+                    @foreach (var a in d.RecentAppointments)
+                    {
+                        <li>
+                            <div>
+                                <a class="cell-main" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">@a.PatientName</a>
+                                <span class="cell-sub">@a.ScheduledAt.ToString("dd/MM/yyyy HH:mm") · @a.Professional</span>
+                            </div>
+                            <badge tone="@(a.Status == AppointmentStatus.Completed ? "success" : a.Status == AppointmentStatus.Scheduled ? "info" : "neutral")">@PatientService.StatusLabel(a.Status)</badge>
+                        </li>
+                    }
+                </ul>
+            }
+        </div>
+    }
+    <div class="card">
+        <div class="card-head"><h2>Atividades recentes</h2></div>
+        @if (d.RecentActivities.Count == 0)
+        {
+            <partial name="_EmptyState" model='("activity", "Sem atividades", "As ações realizadas no sistema aparecerão aqui.")' />
+        }
+        else
+        {
+            <ul class="list">
+                @foreach (var a in d.RecentActivities)
+                {
+                    <li>
+                        <div><span class="cell-main">@a.Description</span><span class="cell-sub">@a.UserName</span></div>
+                        <span class="cell-sub">@AppTime.Format(a.CreatedAt)</span>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>

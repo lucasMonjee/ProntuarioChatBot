@@ -1,0 +1,28 @@
+@model QuestionFormViewModel
+@{
+    ViewData["Title"] = Model.QuestionId is null ? "Nova pergunta" : "Editar pergunta";
+    ViewData["Subtitle"] = $"{Model.FormName} · {Model.CategoryName}";
+    var types = Enum.GetValues<QuestionType>().Select(t => new SelectListItem(AnamnesisRules.TypeLabel(t), t.ToString())).ToList();
+    var optionTypes = string.Join(",", Enum.GetValues<QuestionType>().Where(AnamnesisRules.UsesOptions).Select(t => t.ToString()));
+}
+<div class="card">
+    <partial name="_ValidationSummary" />
+    <form method="post" novalidate asp-action="@(Model.QuestionId is null ? "QuestionCreate" : "QuestionEdit")"
+          asp-route-categoryId="@(Model.QuestionId is null ? Model.CategoryId : null)" asp-route-id="@Model.QuestionId">
+        <div class="form-grid">
+            <form-field asp-for="Input.Text" label="Pergunta" class="span-2" />
+            <form-field asp-for="Input.HelpText" label="Texto de apoio (opcional)" class="span-2" hint="Aparece abaixo da pergunta, para orientar o preenchimento." />
+            <form-field asp-for="Input.Type" type="select" label="Tipo de resposta" items="types" />
+            <div class="field" id="options-field" data-option-types="@optionTypes">
+                <form-field asp-for="Input.Options" type="textarea" rows="5" label="Opções (uma por linha)" hint="Obrigatório para escolha única e múltipla escolha." />
+            </div>
+            <form-field asp-for="Input.IsRequired" type="checkbox" label="Resposta obrigatória para concluir a anamnese" class="span-2" />
+            <form-field asp-for="Input.IsActive" type="checkbox" label="Pergunta ativa" class="span-2" />
+        </div>
+        <div class="form-actions">
+            <a class="btn btn-ghost" asp-action="Design" asp-route-id="@Model.FormId">Cancelar</a>
+            <button type="submit" class="btn btn-primary"><icon name="check" />Salvar</button>
+        </div>
+    </form>
+</div>
+@section Scripts { <script src="~/js/anamnesis.js" asp-append-version="true"></script> }

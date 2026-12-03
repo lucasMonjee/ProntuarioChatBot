@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.*" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="xunit" Version="2.5.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="ProntuarioChatBot.Domain" />
+    <Using Include="ProntuarioChatBot.Application.Abstractions" />
+    <Using Include="ProntuarioChatBot.Application.Agent" />
+    <Using Include="ProntuarioChatBot.Application.Common" />
+    <Using Include="ProntuarioChatBot.Application.Configuration" />
+    <Using Include="ProntuarioChatBot.Application.Dtos" />
+    <Using Include="ProntuarioChatBot.Application.Security" />
+    <Using Include="ProntuarioChatBot.Application.Services" />
+    <Using Include="ProntuarioChatBot.Application.Sessions" />
+    <Using Include="ProntuarioChatBot.Application.Webhook" />
+    <Using Include="ProntuarioChatBot.Infrastructure.Persistence" />
+    <Using Include="ProntuarioChatBot.Infrastructure.Persistence.Repositories" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ProntuarioChatBot.Domain\ProntuarioChatBot.Domain.csproj" />
+    <ProjectReference Include="..\..\src\ProntuarioChatBot.Application\ProntuarioChatBot.Application.csproj" />
+    <ProjectReference Include="..\..\src\ProntuarioChatBot.Infrastructure\ProntuarioChatBot.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\ProntuarioChatBot.Web\ProntuarioChatBot.Web.csproj" />
+    <ProjectReference Include="..\..\src\ProntuarioChatBot.Api\ProntuarioChatBot.Api.csproj" />
+  </ItemGroup>
+
+</Project>

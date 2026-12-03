@@ -1,0 +1,46 @@
+@model FillingView
+@{
+    var f = Model.Filling;
+    ViewData["Title"] = Model.FormName;
+    ViewData["Subtitle"] = $"Paciente: {Model.PatientName}";
+    var total = Model.Categories.Sum(c => c.Questions.Count);
+    var answered = Model.Categories.Sum(c => c.Questions.Count(q => q.Answered));
+}
+@section Actions {
+    <a class="btn btn-ghost" asp-controller="Patients" asp-action="Details" asp-route-id="@f.PatientId"><icon name="chevron-left" />Paciente</a>
+    @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-primary" asp-action="Fill" asp-route-id="@f.Id"><icon name="edit" />Preencher / editar</a> }
+}
+<div class="split">
+    <div>
+        @if (Model.Categories.Count == 0)
+        {
+            <div class="card"><partial name="_EmptyState" model='("clipboard", "Sem perguntas", "Este formulário não tem perguntas ativas.")' /></div>
+        }
+        @foreach (var cat in Model.Categories)
+        {
+            <div class="card">
+                <h2>@cat.Category.Name</h2>
+                <dl class="dl dl-wide">
+                @foreach (var qv in cat.Questions)
+                {
+                    <dt>@qv.Question.Text @if (!qv.Question.IsActive) { <badge tone="neutral">Pergunta desativada</badge> }</dt>
+                    <dd class="pre">@if (qv.Answered) { @AnamnesisService.Display(qv.Question, qv.Values) } else { <span class="muted">Sem resposta</span> }</dd>
+                }
+                </dl>
+            </div>
+        }
+    </div>
+    <div>
+        <div class="card">
+            <h2>Resumo</h2>
+            <dl class="dl">
+                <dt>Situação</dt><dd><badge tone="@AnamnesisRules.StatusTone(f.Status)">@AnamnesisRules.StatusLabel(f.Status)</badge></dd>
+                <dt>Respondidas</dt><dd>@answered de @total</dd>
+                <dt>Iniciada por</dt><dd>@Model.AuthorName</dd>
+                <dt>Iniciada em</dt><dd>@AppTime.Format(f.CreatedAt)</dd>
+                <dt>Atualizada em</dt><dd>@AppTime.Format(f.UpdatedAt)</dd>
+                <dt>Concluída em</dt><dd>@AppTime.Format(f.CompletedAt)</dd>
+            </dl>
+        </div>
+    </div>
+</div>

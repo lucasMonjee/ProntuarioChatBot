@@ -1,0 +1,79 @@
+@model UserListViewModel
+@{
+    ViewData["Title"] = "Usuários";
+    ViewData["Subtitle"] = "Profissionais e funcionários com acesso à plataforma";
+    var q = Model.Query;
+    var paged = Model.Page;
+    var filtered = !string.IsNullOrWhiteSpace(q.Search) || q.Role is not null || q.Active is not null;
+}
+@section Actions { <a class="btn btn-primary" asp-action="Create"><icon name="user-plus" />Novo usuário</a> }
+
+<div class="card card-flush">
+    <form method="get" class="filters" data-autosubmit>
+        <div class="field field-grow">
+            <label for="search">Buscar</label>
+            <div class="search-box"><icon name="search" /><input id="search" name="search" value="@q.Search" class="input" placeholder="Nome, e-mail ou cargo" /></div>
+        </div>
+        <div class="field">
+            <label for="role">Perfil</label>
+            <select id="role" name="role" class="input">
+                <option value="">Todos</option>
+                @foreach (var r in Enum.GetValues<UserRole>())
+                {
+                    <option value="@r" selected="@(q.Role == r)">@RolePermissions.RoleLabel(r)</option>
+                }
+            </select>
+        </div>
+        <div class="field">
+            <label for="active">Status</label>
+            <select id="active" name="active" class="input">
+                <option value="">Todos</option>
+                <option value="true" selected="@(q.Active == true)">Ativos</option>
+                <option value="false" selected="@(q.Active == false)">Inativos</option>
+            </select>
+        </div>
+        <input type="hidden" name="sort" value="@q.Sort" /><input type="hidden" name="dir" value="@q.Dir" />
+        <button class="btn btn-secondary" type="submit"><icon name="filter" />Filtrar</button>
+        @if (filtered) { <a class="btn btn-ghost" asp-action="Index">Limpar</a> }
+    </form>
+
+    @if (paged.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model='("shield", "Nenhum usuário encontrado", "Ajuste a busca ou os filtros.")' />
+    }
+    else
+    {
+        <div class="table-wrap"><table class="table">
+            <thead><tr>
+                <th>ID</th>
+                <th><sort-link field="name" sort="@q.Sort" dir="@q.Dir">Nome completo</sort-link></th>
+                <th><sort-link field="email" sort="@q.Sort" dir="@q.Dir">E-mail</sort-link></th>
+                <th>Telefone</th>
+                <th><sort-link field="role" sort="@q.Sort" dir="@q.Dir">Perfil</sort-link></th>
+                <th>Cargo</th>
+                <th><sort-link field="created" sort="@q.Sort" dir="@q.Dir">Cadastro</sort-link></th>
+                <th><sort-link field="status" sort="@q.Sort" dir="@q.Dir">Status</sort-link></th>
+                <th class="actions">Ações</th>
+            </tr></thead>
+            <tbody>
+            @foreach (var u in paged.Items)
+            {
+                <tr>
+                    <td><code>@Fmt.ShortId(u.Id)</code></td>
+                    <td><a class="cell-main" asp-action="Details" asp-route-id="@u.Id">@u.Name</a></td>
+                    <td>@u.Email</td>
+                    <td>@Fmt.Phone(u.Phone)</td>
+                    <td><badge tone="@(u.Role == UserRole.Administrator ? "info" : "neutral")">@RolePermissions.RoleLabel(u.Role)</badge></td>
+                    <td>@(u.JobTitle ?? "—")</td>
+                    <td>@AppTime.Format(u.CreatedAt, "dd/MM/yyyy")</td>
+                    <td><badge tone="@(u.IsActive ? "success" : "neutral")">@(u.IsActive ? "Ativo" : "Inativo")</badge></td>
+                    <td class="actions">
+                        <a class="btn btn-ghost btn-sm" asp-action="Details" asp-route-id="@u.Id" title="Detalhes"><icon name="eye" /></a>
+                        <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@u.Id" title="Editar"><icon name="edit" /></a>
+                    </td>
+                </tr>
+            }
+            </tbody></table></div>
+        <pager model="@paged" />
+    }
+</div>

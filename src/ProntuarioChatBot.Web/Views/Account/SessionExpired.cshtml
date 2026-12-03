@@ -1,0 +1,9 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Sessão expirada";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+<span class="empty-icon"><icon name="history" /></span>
+<h1 style="margin-top:.8rem">Sua sessão expirou</h1>
+<p class="muted">Por segurança, você foi desconectada após um período sem atividade. Entre novamente para continuar de onde parou.</p>
+<a class="btn btn-primary btn-block" asp-action="Login" asp-route-returnUrl="@returnUrl">Entrar novamente</a>

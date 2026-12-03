@@ -1,0 +1,36 @@
+@model ProntuarioChatBot.Application.Configuration.OllamaOptions
+@{
+    ViewData["Title"] = "Assistente de IA";
+    ViewData["Subtitle"] = "Servidor Ollama, modelo e comportamento do assistente";
+    var models = ViewData["Models"] as IReadOnlyList<string> ?? [];
+    var tested = ViewData["TestMessage"] as string;
+}
+@section Actions { <a class="btn btn-ghost" asp-action="Index"><icon name="chevron-left" />Configurações</a> }
+<div class="card">
+    <partial name="_ValidationSummary" />
+    @if (tested is not null)
+    {
+        <div class="alert @((ViewData["TestOk"] as bool? ?? false) ? "alert-success" : "alert-danger")"><icon name="@((ViewData["TestOk"] as bool? ?? false) ? "check" : "alert")" /><div>@tested</div></div>
+    }
+    <form method="post" novalidate asp-action="Ollama">
+        <div class="form-grid">
+            <form-field asp-for="Enabled" type="checkbox" label="Assistente de IA ligado (WhatsApp e interface web)" class="span-2" />
+            <form-field asp-for="BaseUrl" label="Endereço do servidor Ollama" placeholder="http://localhost:11434" />
+            <div>
+                <form-field asp-for="Model" label="Modelo" hint="Use “Testar conexão” para listar os modelos instalados." />
+                <datalist id="models">@foreach (var name in models) { <option value="@name"></option> }</datalist>
+            </div>
+            <form-field asp-for="Temperature" type="number" label="Criatividade (0 a 2)" hint="Valores baixos deixam as respostas mais previsíveis." />
+            <form-field asp-for="TimeoutSeconds" type="number" label="Tempo limite (segundos)" />
+            <form-field asp-for="MaxToolIterations" type="number" label="Rodadas máximas de consulta por mensagem" />
+            <form-field asp-for="HistoryMessages" type="number" label="Mensagens recentes consideradas" />
+            <form-field asp-for="SystemPrompt" type="textarea" rows="10" label="Instruções do assistente" class="span-2" hint="Regras de comportamento. Mantenha as regras de segurança sobre dados de pacientes." />
+            <form-field asp-for="ErrorReply" label="Mensagem quando houver falha" class="span-2" />
+        </div>
+        <div class="form-actions">
+            <button type="submit" formaction="@Url.Action("OllamaTest")" class="btn btn-secondary" data-no-loading><icon name="refresh" />Testar conexão e listar modelos</button>
+            <button type="submit" class="btn btn-primary"><icon name="check" />Salvar</button>
+        </div>
+    </form>
+</div>
+@section Scripts { <script src="~/js/settings.js" asp-append-version="true"></script> }

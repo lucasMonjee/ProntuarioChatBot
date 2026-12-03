@@ -1,0 +1,18 @@
+@model ProntuarioChatBot.Application.Configuration.PlatformInfo
+@{
+    ViewData["Title"] = "Dados da plataforma";
+    ViewData["Subtitle"] = "Identificação da clínica e fuso horário";
+}
+@section Actions { <a class="btn btn-ghost" asp-action="Index"><icon name="chevron-left" />Configurações</a> }
+<div class="card">
+    <partial name="_ValidationSummary" />
+    <form method="post" novalidate asp-action="Platform">
+        <div class="form-grid">
+            <form-field asp-for="ClinicName" label="Nome da clínica" class="span-2" />
+            <form-field asp-for="Address" label="Endereço" class="span-2" />
+            <form-field asp-for="ContactEmail" type="email" label="E-mail de contato" />
+            <form-field asp-for="TimeZone" label="Fuso horário" hint="Ex.: America/Sao_Paulo. Usado para exibir datas e horas." />
+        </div>
+        <div class="form-actions"><button type="submit" class="btn btn-primary"><icon name="check" />Salvar</button></div>
+    </form>
+</div>

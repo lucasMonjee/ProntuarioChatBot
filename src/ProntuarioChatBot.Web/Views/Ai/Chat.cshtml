@@ -1,0 +1,118 @@
+@model ChatView
+@{
+    var chat = Model.Chat;
+    ViewData["Title"] = chat.Kind == ChatKind.Analysis ? "Análise do paciente" : "Conversa com o assistente";
+    ViewData["Subtitle"] = chat.Title;
+    var p = Model.Patient;
+}
+@section Actions {
+    <a class="btn btn-ghost" asp-action="Index"><icon name="chevron-left" />Conversas</a>
+    <form asp-action="Delete" asp-route-id="@chat.Id" method="post" data-confirm="Excluir esta conversa? Esta ação não pode ser desfeita." data-confirm-title="Excluir conversa">
+        <button class="btn btn-ghost"><icon name="trash" />Excluir</button>
+    </form>
+}
+<div class="chat-layout">
+    <aside>
+        <div class="card">
+            <h2>Contexto do paciente</h2>
+            @if (chat.PatientId is null)
+            {
+                <p class="muted">Conversa geral, sem paciente em foco. O assistente ainda pode buscar pacientes liberados pelo nome.</p>
+            }
+            else if (p is null)
+            {
+                <div class="alert alert-warning"><icon name="alert" /><div>O assistente não tem mais acesso a este paciente. Esta conversa ficou somente para leitura.</div></div>
+            }
+            else
+            {
+                <dl class="dl">
+                    <dt>Paciente</dt><dd><a asp-controller="Patients" asp-action="Details" asp-route-id="@p.Id">@p.Name</a></dd>
+                    @if (p.Age is not null) { <dt>Idade</dt><dd>@p.Age</dd> }
+                    <dt>Atendimentos</dt><dd>@p.Appointments @if (p.LastAppointment is { } last) { <span class="muted">(último em @last.ToString("dd/MM/yyyy"))</span> }</dd>
+                    <dt>Anamnese</dt><dd>@(p.AnamnesisStatus ?? "Não preenchida")</dd>
+                </dl>
+            }
+        </div>
+
+        @if (p is not null)
+        {
+            <div class="card">
+                <h2>Registrar observação</h2>
+                <p class="muted">Salva no prontuário do paciente, com o seu nome.</p>
+                <form asp-action="AddObservation" asp-route-id="@chat.Id" method="post" data-confirm="Registrar esta observação no prontuário do paciente?" data-confirm-title="Registrar observação" data-confirm-tone="primary" data-confirm-ok="Registrar">
+                    <input type="hidden" name="patientId" value="@p.Id" />
+                    <div class="field"><textarea name="text" rows="4" class="input" maxlength="4000" placeholder="Escreva a observação…" required></textarea></div>
+                    <button type="submit" class="btn btn-secondary btn-block"><icon name="file-text" />Registrar no prontuário</button>
+                </form>
+            </div>
+            @if (chat.Kind == ChatKind.Chat)
+            {
+                <div class="card">
+                    <h2>Análise estruturada</h2>
+                    <form asp-action="StartAnalysis" method="post">
+                        <input type="hidden" name="patientId" value="@p.Id" />
+                        <button type="submit" class="btn btn-ghost btn-block"><icon name="activity" />Iniciar nova análise</button>
+                    </form>
+                </div>
+            }
+            @if (Model.Analyses.Count > 0)
+            {
+                <div class="card">
+                    <h2>Análises anteriores</h2>
+                    <ul class="list">
+                    @foreach (var a in Model.Analyses)
+                    {
+                        <li><div><a class="cell-main @(a.Id == chat.Id ? "muted" : "")" asp-action="Chat" asp-route-id="@a.Id">@AppTime.Format(a.UpdatedAt, "dd/MM/yyyy HH:mm")</a></div></li>
+                    }
+                    </ul>
+                </div>
+            }
+        }
+    </aside>
+
+    <section class="card chat-panel">
+        <div class="chat-messages" id="chat-messages" aria-live="polite">
+            @if (Model.Messages.Count == 0)
+            {
+                <div class="empty"><span class="empty-icon"><icon name="message" /></span><strong>Comece a conversa</strong><p>Pergunte sobre o paciente, peça um resumo ou registre uma informação.</p></div>
+            }
+            @foreach (var m in Model.Messages)
+            {
+                if (m.Confirmation is { } c)
+                {
+                    <div class="confirm-card" data-id="@c.Id">
+                        <strong>Confirmação necessária</strong>
+                        <p>@c.Description</p>
+                        <div class="actions">
+                            <button type="button" class="btn btn-primary btn-sm">Confirmar</button>
+                            <button type="button" class="btn btn-ghost btn-sm">Cancelar</button>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="msg msg-@(m.Role == "User" ? "user" : "assistant")">
+                        <div class="pre">@m.Content</div>
+                        @if (m.Sources.Count > 0)
+                        {
+                            <details class="msg-sources"><summary>Fontes utilizadas (@m.Sources.Count)</summary><ul>@foreach (var s in m.Sources) { <li>@s</li> }</ul></details>
+                        }
+                        <div class="msg-meta">@m.Time</div>
+                    </div>
+                }
+            }
+        </div>
+        @if (chat.PatientId is not null && p is null)
+        {
+            <div class="chat-input"><span class="muted">Conversa somente para leitura.</span></div>
+        }
+        else
+        {
+            <form class="chat-input" id="chat-form" method="post" asp-action="Send" asp-route-id="@chat.Id" data-async="1"
+                  data-send-url="@Url.Action("Send", new { id = chat.Id })" data-confirm-url="@Url.Action("Decide", new { id = chat.Id })">
+                <textarea id="chat-text" class="input" rows="1" maxlength="4000" placeholder="Escreva sua mensagem (Enter envia, Shift+Enter quebra a linha)" aria-label="Mensagem"></textarea>
+                <button type="submit" class="btn btn-primary"><icon name="send" />Enviar</button>
+            </form>
+        }
+    </section>
+</div>

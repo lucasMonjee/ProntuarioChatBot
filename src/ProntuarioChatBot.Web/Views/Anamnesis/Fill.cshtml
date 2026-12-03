@@ -1,0 +1,84 @@
+@model FillingView
+@{
+    ViewData["Title"] = Model.FormName;
+    ViewData["Subtitle"] = $"Paciente: {Model.PatientName}";
+}
+@section Actions {
+    <a class="btn btn-ghost" asp-action="Filling" asp-route-id="@Model.Filling.Id"><icon name="eye" />Ver respostas</a>
+}
+<div class="card">
+    <div class="card-head">
+        <h2>Preenchimento</h2>
+        <badge tone="@AnamnesisRules.StatusTone(Model.Filling.Status)">@AnamnesisRules.StatusLabel(Model.Filling.Status)</badge>
+    </div>
+    <partial name="_ValidationSummary" />
+    @if (Model.Categories.Count == 0)
+    {
+        <partial name="_EmptyState" model='("clipboard", "Formulário sem perguntas", "Peça a quem configura os formulários para adicionar perguntas ativas.")' />
+    }
+    else
+    {
+        <form method="post" asp-action="Fill" asp-route-id="@Model.Filling.Id" novalidate>
+            @foreach (var cat in Model.Categories)
+            {
+                <fieldset class="form-section">
+                    <legend>@cat.Category.Name</legend>
+                    @if (!string.IsNullOrWhiteSpace(cat.Category.Description)) { <p class="muted">@cat.Category.Description</p> }
+                    @foreach (var qv in cat.Questions)
+                    {
+                        var q = qv.Question;
+                        var name = $"q_{q.Id}";
+                        var value = qv.Values.FirstOrDefault() ?? "";
+                        <div class="field question">
+                            <label for="@name" class="@(q.IsRequired ? "required" : "")">@q.Text</label>
+                            @if (!string.IsNullOrWhiteSpace(q.HelpText)) { <small class="hint">@q.HelpText</small> }
+                            @switch (q.Type)
+                            {
+                                case QuestionType.LongText:
+                                    <textarea id="@name" name="@name" rows="4" class="input">@value</textarea>
+                                    break;
+                                case QuestionType.YesNo:
+                                    <select id="@name" name="@name" class="input">
+                                        <option value="">—</option>
+                                        <option value="Sim" selected="@(value == "Sim")">Sim</option>
+                                        <option value="Não" selected="@(value == "Não")">Não</option>
+                                    </select>
+                                    break;
+                                case QuestionType.SingleChoice:
+                                    <div class="choices" id="@name">
+                                        @foreach (var o in qv.OptionList)
+                                        {
+                                            <label class="choice"><input type="radio" name="@name" value="@o" checked="@(value == o)" />@o</label>
+                                        }
+                                    </div>
+                                    break;
+                                case QuestionType.MultipleChoice:
+                                    <div class="choices" id="@name">
+                                        @foreach (var o in qv.OptionList)
+                                        {
+                                            <label class="choice"><input type="checkbox" name="@name" value="@o" checked="@qv.Values.Contains(o)" />@o</label>
+                                        }
+                                    </div>
+                                    break;
+                                case QuestionType.Number:
+                                    <input id="@name" name="@name" class="input" inputmode="decimal" value="@value" autocomplete="off" />
+                                    break;
+                                case QuestionType.Date:
+                                    <input id="@name" name="@name" type="date" class="input" value="@value" />
+                                    break;
+                                default:
+                                    <input id="@name" name="@name" class="input" value="@value" maxlength="500" autocomplete="off" />
+                                    break;
+                            }
+                        </div>
+                    }
+                </fieldset>
+            }
+            <div class="form-actions">
+                <a class="btn btn-ghost" asp-action="Index">Sair</a>
+                <button type="submit" name="intent" value="save" class="btn btn-secondary"><icon name="check" />Salvar rascunho</button>
+                <button type="submit" name="intent" value="complete" class="btn btn-primary"><icon name="check" />Concluir anamnese</button>
+            </div>
+        </form>
+    }
+</div>

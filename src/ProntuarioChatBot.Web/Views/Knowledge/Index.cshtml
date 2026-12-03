@@ -1,0 +1,71 @@
+@model (KnowledgeQuery Query, PagedResult<KnowledgeListItem> Page)
+@{
+    ViewData["Title"] = "Base de conhecimento";
+    ViewData["Subtitle"] = "Materiais e protocolos que o assistente de IA pode consultar";
+    var q = Model.Query;
+    var paged = Model.Page;
+    var filtered = !string.IsNullOrWhiteSpace(q.Search) || q.Active is not null;
+}
+@section Actions { <a class="btn btn-primary" asp-action="Create"><icon name="plus" />Novo documento</a> }
+
+<div class="card card-flush">
+    <form method="get" class="filters" data-autosubmit>
+        <div class="field field-grow">
+            <label for="search">Buscar</label>
+            <div class="search-box"><icon name="search" /><input id="search" name="search" value="@q.Search" class="input" placeholder="Título, categoria ou conteúdo" /></div>
+        </div>
+        <div class="field">
+            <label for="active">Status</label>
+            <select id="active" name="active" class="input">
+                <option value="">Todos</option>
+                <option value="true" selected="@(q.Active == true)">Ativos</option>
+                <option value="false" selected="@(q.Active == false)">Inativos</option>
+            </select>
+        </div>
+        <input type="hidden" name="sort" value="@q.Sort" /><input type="hidden" name="dir" value="@q.Dir" />
+        <button class="btn btn-secondary" type="submit"><icon name="filter" />Filtrar</button>
+        @if (filtered) { <a class="btn btn-ghost" asp-action="Index">Limpar</a> }
+    </form>
+
+    @if (paged.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model='("book", "Nenhum documento", "Adicione protocolos, orientações ou materiais de apoio para o assistente consultar.")' />
+    }
+    else
+    {
+        <div class="table-wrap"><table class="table">
+            <thead><tr>
+                <th><sort-link field="title" sort="@q.Sort" dir="@q.Dir">Título</sort-link></th>
+                <th><sort-link field="category" sort="@q.Sort" dir="@q.Dir">Categoria</sort-link></th>
+                <th>Tamanho</th>
+                <th><sort-link field="status" sort="@q.Sort" dir="@q.Dir">Status</sort-link></th>
+                <th><sort-link field="updated" sort="@q.Sort" dir="@q.Dir">Atualizado</sort-link></th>
+                <th class="actions">Ações</th>
+            </tr></thead>
+            <tbody>
+            @foreach (var d in paged.Items)
+            {
+                <tr>
+                    <td><a class="cell-main" asp-action="Edit" asp-route-id="@d.Id">@d.Title</a></td>
+                    <td>@(d.Category ?? "—")</td>
+                    <td>@d.Length.ToString("N0", new System.Globalization.CultureInfo("pt-BR")) caracteres</td>
+                    <td><badge tone="@(d.IsActive ? "success" : "neutral")">@(d.IsActive ? "Ativo" : "Inativo")</badge></td>
+                    <td>@AppTime.Format(d.UpdatedAt, "dd/MM/yyyy")</td>
+                    <td class="actions">
+                        <div class="row-actions" style="justify-content:flex-end">
+                            <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@d.Id" title="Editar"><icon name="edit" /></a>
+                            <form asp-action="SetActive" asp-route-id="@d.Id" method="post">
+                                <input type="hidden" name="active" value="@((!d.IsActive).ToString().ToLowerInvariant())" />
+                                <button class="btn btn-ghost btn-sm" title="@(d.IsActive ? "Desativar" : "Ativar")"><icon name="toggle" /></button>
+                            </form>
+                            <form asp-action="Delete" asp-route-id="@d.Id" method="post" data-confirm="Remover este documento da base de conhecimento?" data-confirm-title="Remover documento">
+                                <button class="btn btn-ghost btn-sm" title="Remover"><icon name="trash" /></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody></table></div>
+        <pager model="@paged" />
+    }
+</div>
