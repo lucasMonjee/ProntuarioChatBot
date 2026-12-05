@@ -1,6 +1,6 @@
 # ProntuarioChatBot
 
-Sistema web de prontuário com assistente de IA, em **ASP.NET Core 8** (MVC + Razor, EF Core, PostgreSQL), integrado ao
+Sistema web de prontuário com assistente de IA, em **ASP.NET Core 10** (MVC + Razor, EF Core, PostgreSQL), integrado ao
 **Ollama** (IA local) e à **Evolution API** (WhatsApp). A profissional opera tudo pelo navegador: não é preciso mexer
 no banco de dados.
 
@@ -138,10 +138,11 @@ políticas) · `Domain/Entities` e `Domain/Rules`.
 
 ```powershell
 dotnet test
+$env:RUN_POSTGRES_TESTS="1"; dotnet test   # inclui PostgreSQL real (requer Docker)
 dotnet ef migrations add <Nome> --project src/ProntuarioChatBot.Infrastructure --startup-project src/ProntuarioChatBot.Web --output-dir Persistence/Migrations
 ```
 
-Os testes usam SQLite em memória e simulam Ollama, Evolution e e-mail: cobrem autenticação, permissões, CSRF,
+Os testes usam SQLite em memória e simulam Ollama, Evolution e e-mail. A classe `PostgresTests` roda contra um **PostgreSQL real** (Testcontainers: migrações, seed, índices filtrados, consultas); ela precisa de Docker e só executa no CI (`CI=true`) ou com `RUN_POSTGRES_TESTS=1`, ficando como "ignorada" nos demais casos. O CI (`.github/workflows/ci.yml`) compila, roda todos os testes e valida as imagens Docker a cada push/PR. Os testes cobrem autenticação, permissões, CSRF,
 validações, cada módulo (telas MVC e REST), o portão do WhatsApp, o agente e as confirmações, uma varredura das telas e
 os testes de arquitetura (direção das dependências entre camadas).
 

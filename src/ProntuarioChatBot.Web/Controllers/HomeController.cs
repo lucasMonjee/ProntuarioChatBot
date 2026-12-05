@@ -27,7 +27,7 @@ public sealed class HomeController(DashboardService dashboard) : Controller
 
     [AllowAnonymous]
     [HttpGet, HttpPost]
-    public IActionResult StatusCode(int code)
+    public new IActionResult StatusCode(int code)
     {
         Response.StatusCode = code;
         var model = code switch

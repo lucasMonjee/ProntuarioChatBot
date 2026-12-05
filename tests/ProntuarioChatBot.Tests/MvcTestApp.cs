@@ -23,7 +23,10 @@ public sealed class CapturingEmailSender : IEmailSender
     }
 }
 
-/// <summary>Host de teste sobre SQLite em memória, com e-mail, agente e Ollama simulados (base do Web e da Api).</summary>
+/// <summary>
+/// Host de teste com e-mail, agente e Ollama simulados (base do Web e da Api). O banco padrão é SQLite em memória;
+/// subclasses trocam o provedor sobrescrevendo <see cref="UseDatabase"/> e <see cref="PrepareDatabase"/>.
+/// </summary>
 public abstract class AppFactory<TEntry> : WebApplicationFactory<TEntry> where TEntry : class
 {
     public const string Password = "Senha1234";
@@ -32,9 +35,19 @@ public abstract class AppFactory<TEntry> : WebApplicationFactory<TEntry> where T
     public RecordingAgent Agent { get; } = new();
     public FakeOllama Ollama { get; } = new();
 
+    /// <summary>Provedor do <see cref="AppDbContext"/> nos testes.</summary>
+    protected virtual void UseDatabase(DbContextOptionsBuilder options)
+    {
+        if (_conn.State != System.Data.ConnectionState.Open) _conn.Open();
+        options.UseSqlite(_conn);
+    }
+
+    /// <summary>Cria o esquema depois que o host sobe. SQLite: EnsureCreated (sem migrações).</summary>
+    protected virtual void PrepareDatabase(IServiceProvider services) =>
+        services.GetRequiredService<AppDbContext>().Database.EnsureCreated();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        _conn.Open();
         builder.ConfigureAppConfiguration((_, cfg) => cfg.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["Webhook:Secret"] = "test-webhook-secret",
@@ -42,8 +55,10 @@ public abstract class AppFactory<TEntry> : WebApplicationFactory<TEntry> where T
         }));
         builder.ConfigureServices(services =>
         {
+            // EF Core 9+: a configuração do provedor (UseNpgsql) fica em IDbContextOptionsConfiguration; remover as duas.
             services.RemoveAll<DbContextOptions<AppDbContext>>();
-            services.AddDbContext<AppDbContext>(o => o.UseSqlite(_conn));
+            services.RemoveAll<Microsoft.EntityFrameworkCore.Infrastructure.IDbContextOptionsConfiguration<AppDbContext>>();
+            services.AddDbContext<AppDbContext>(UseDatabase);
             services.RemoveAll<IEmailSender>();
             services.AddSingleton<IEmailSender>(Emails);
             services.RemoveAll<IAgentProcessor>();
@@ -57,15 +72,14 @@ public abstract class AppFactory<TEntry> : WebApplicationFactory<TEntry> where T
     {
         var host = base.CreateHost(builder);
         using var scope = host.Services.CreateScope();
-        scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.EnsureCreated();
+        PrepareDatabase(scope.ServiceProvider);
         return host;
     }
 
     public T Run<T>(Func<AppDbContext, IServiceProvider, T> action)
     {
-        using var scope = Services.CreateScope();
+        using var scope = Services.CreateScope(); // Services sobe o host: o esquema já foi criado em CreateHost
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        db.Database.EnsureCreated();
         return action(db, scope.ServiceProvider);
     }
 
