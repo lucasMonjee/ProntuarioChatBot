@@ -83,6 +83,14 @@ public abstract class AppFactory<TEntry> : WebApplicationFactory<TEntry> where T
         return action(db, scope.ServiceProvider);
     }
 
+    /// <summary>Versão assíncrona de <see cref="Run{T}"/>: o escopo (e o DbContext) só é descartado depois do await.</summary>
+    public async Task<T> RunAsync<T>(Func<AppDbContext, IServiceProvider, Task<T>> action)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        return await action(db, scope.ServiceProvider);
+    }
+
     public AppUser CreateUser(UserRole role = UserRole.Administrator, string? email = null, bool active = true,
         Permission? permissions = null, string password = Password, string name = "Usuária Teste")
     {

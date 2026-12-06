@@ -145,11 +145,11 @@ public class PostgresTests : IClassFixture<PostgresMvcFactory>
             db.SaveChanges();
         });
 
-        var byName = await _f.Run((_, sp) => sp.GetRequiredService<IPatientRepository>()
+        var byName = await _f.RunAsync((_, sp) => sp.GetRequiredService<IPatientRepository>()
             .SearchAsync(new PatientQuery { Search = $"ÂNGELA CONCEIÇÃO {marker.ToUpperInvariant()}" }, CancellationToken.None));
         Assert.Single(byName.Items);
 
-        var byPhone = await _f.Run((_, sp) => sp.GetRequiredService<IPatientRepository>()
+        var byPhone = await _f.RunAsync((_, sp) => sp.GetRequiredService<IPatientRepository>()
             .SearchAsync(new PatientQuery { Search = "91234-5678" }, CancellationToken.None));
         Assert.Contains(byPhone.Items, p => p.FullName.EndsWith(marker));
     }
