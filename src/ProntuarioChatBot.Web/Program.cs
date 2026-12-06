@@ -36,7 +36,7 @@ var forwarded = new Microsoft.AspNetCore.Builder.ForwardedHeadersOptions
     ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor
         | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto,
 };
-forwarded.KnownNetworks.Clear();
+forwarded.KnownIPNetworks.Clear();
 forwarded.KnownProxies.Clear(); // a porta 8080 só é alcançável pela rede interna do Docker
 app.UseForwardedHeaders(forwarded);
 
