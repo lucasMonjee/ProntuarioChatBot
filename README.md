@@ -105,12 +105,33 @@ maior parte pode ser alterada em **Configurações** (valores do banco sobrepõe
 | `Smtp:*` | e-mails de redefinição de senha |
 | `Admin:ApiKey` | chave do módulo `/api/admin` |
 
-Web e Api compartilham o mesmo banco: use a mesma `ConnectionStrings:Default` (e os mesmos `Seed:*`/`Ollama:*`...) nos dois
-(user-secrets de cada projeto ou variáveis de ambiente). Só um deles precisa de `Database:MigrateOnStartup=true`.
+### Rodar localmente (Windows, sem Docker nem administrador)
+
+```powershell
+.\scripts\dev-local.ps1 setup                 # 1ª vez: baixa o PostgreSQL 16 portátil, cria o banco e a conta de teste
+dotnet run --project src\ProntuarioChatBot.Web # abre em http://localhost:63793
+```
+
+O `setup` mostra o e-mail e a senha da conta de teste (administradora). O banco fica em
+`%LOCALAPPDATA%\ProntuarioChatBot` na porta **5433**, e a string de conexão e a conta vão para os *user secrets* (fora do
+repositório). Web e Api usam o **mesmo** `UserSecretsId`, então a Api enxerga a mesma configuração.
+
+| Comando | O que faz |
+|---|---|
+| `.\scripts\dev-local.ps1 start` / `stop` / `status` | liga, desliga ou mostra o banco local (depois de reiniciar o PC, rode `start`) |
+| `.\scripts\dev-local.ps1 reset` | apaga os dados locais (pede confirmação) |
+| `dotnet user-secrets list --project src\ProntuarioChatBot.Web` | mostra a configuração local, inclusive a senha de teste |
+
+Sem Ollama e Evolution rodando, o sistema web funciona normalmente; só o assistente de IA e o WhatsApp ficam indisponíveis.
+Se o PowerShell bloquear o script, rode-o com `powershell -ExecutionPolicy Bypass -File .\scripts\dev-local.ps1 setup`.
+
+### Configuração manual (outro PostgreSQL)
+
+Web e Api compartilham o mesmo banco e o mesmo `UserSecretsId` (`prontuario-chatbot-dev`): o que for gravado em um
+projeto vale para os dois.
 
 ```powershell
 # Interface web (MVC)
-dotnet user-secrets init --project src/ProntuarioChatBot.Web
 dotnet user-secrets set "ConnectionStrings:Default" "<conexão PostgreSQL>" --project src/ProntuarioChatBot.Web
 dotnet user-secrets set "Seed:ProfessionalEmail" "voce@exemplo.com" --project src/ProntuarioChatBot.Web
 dotnet user-secrets set "Seed:ProfessionalPassword" "<senha-forte>" --project src/ProntuarioChatBot.Web
@@ -119,8 +140,6 @@ dotnet user-secrets set "Database:MigrateOnStartup" "true" --project src/Prontua
 dotnet run --project src/ProntuarioChatBot.Web
 
 # API REST + webhook (para a Evolution API e integrações)
-dotnet user-secrets init --project src/ProntuarioChatBot.Api
-dotnet user-secrets set "ConnectionStrings:Default" "<conexão PostgreSQL>" --project src/ProntuarioChatBot.Api
 dotnet user-secrets set "Webhook:Secret" "<segredo-forte>" --project src/ProntuarioChatBot.Api
 dotnet run --project src/ProntuarioChatBot.Api
 ```

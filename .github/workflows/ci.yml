@@ -57,10 +57,15 @@ jobs:
     needs: build-and-test
     strategy:
       matrix:
-        project: [ProntuarioChatBot.Web, ProntuarioChatBot.Api]
+        include:
+          - project: ProntuarioChatBot.Web
+            image: prontuario-web
+          - project: ProntuarioChatBot.Api
+            image: prontuario-api
     steps:
       - uses: actions/checkout@v4
 
       # Só valida que a imagem compila; publicação e deploy ficam para a fase de produção.
+      # (tags do Docker só aceitam minúsculas, por isso o nome da imagem vem separado do projeto)
       - name: Build da imagem
-        run: docker build --build-arg PROJECT=${{ matrix.project }} -t prontuario/${{ matrix.project }}:ci .
+        run: docker build --build-arg PROJECT=${{ matrix.project }} -t ${{ matrix.image }}:ci .

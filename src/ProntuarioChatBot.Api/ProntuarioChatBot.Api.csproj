@@ -5,6 +5,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>ProntuarioChatBot.Api</RootNamespace>
+    <!-- Segredos de desenvolvimento (fora do repositório); preenchidos por scripts/dev-local.ps1. -->
+    <UserSecretsId>prontuario-chatbot-dev</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
