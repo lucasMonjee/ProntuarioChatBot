@@ -29,7 +29,9 @@ public sealed class CategoryInput
     [Display(Name = "Descrição")]
     public string? Description { get; set; }
 
-    public static CategoryInput From(AnamnesisCategory c) => new() { Name = c.Name, Description = c.Description };
+    [Display(Name = "Só a equipe preenche")] public bool StaffOnly { get; set; }
+
+    public static CategoryInput From(AnamnesisCategory c) => new() { Name = c.Name, Description = c.Description, StaffOnly = c.StaffOnly };
 }
 
 public sealed class QuestionInput

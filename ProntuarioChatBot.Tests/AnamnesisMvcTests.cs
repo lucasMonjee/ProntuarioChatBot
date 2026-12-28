@@ -18,10 +18,10 @@ public class AnamnesisMvcTests : IClassFixture<MvcFactory>
 
     private async Task<AnamnesisForm> SampleFormAsync(HttpClient admin)
     {
-        var name = "Anamnese inicial (modelo de exemplo)";
+        var name = AnamnesisTemplates.IntegrativeTherapiesName;
         if (!_f.Run((db, _) => db.AnamnesisForms.Any(f => f.Name == name)))
         {
-            var response = await admin.PostFormAsync("/Anamnesis/CreateSample", new { }, "/Anamnesis/Forms");
+            var response = await admin.PostFormAsync("/Anamnesis/CreateStandard", new { }, "/Anamnesis/Forms");
             Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         }
         return _f.Run((db, _) => db.AnamnesisForms.Single(f => f.Name == name));
@@ -46,17 +46,19 @@ public class AnamnesisMvcTests : IClassFixture<MvcFactory>
     }
 
     [Fact]
-    public async Task Sample_form_is_created_with_categories_and_designer_renders_it()
+    public async Task Standard_form_is_created_with_categories_and_designer_renders_it()
     {
         var (admin, _) = await _f.LoginAsync();
         var form = await SampleFormAsync(admin);
 
         var full = _f.Run((db, _) => db.AnamnesisForms.Include(f => f.Categories).ThenInclude(c => c.Questions).Single(f => f.Id == form.Id));
-        Assert.True(full.Categories.Count >= 4);
+        Assert.Equal(9, full.Categories.Count);
+        Assert.Equal("Avaliação da terapeuta", Assert.Single(full.Categories, c => c.StaffOnly).Name);
+        Assert.DoesNotContain(AnamnesisTemplates.IntegrativeTherapies(DateTime.UtcNow).Categories.SelectMany(c => c.Questions), q => q.IsRequired); // o termo permite não responder
         var html = await admin.GetHtmlAsync($"/Anamnesis/Design/{form.Id}");
         Assert.Contains("Queixa principal", html);
-        Assert.Contains("Qual é o motivo da consulta?", html);
-        Assert.Contains("Anamnese inicial", await admin.GetHtmlAsync("/Anamnesis/Forms"));
+        Assert.Contains("O que trouxe você até aqui?", html);
+        Assert.Contains(AnamnesisTemplates.IntegrativeTherapiesName, await admin.GetHtmlAsync("/Anamnesis/Forms"));
     }
 
     [Fact]
@@ -102,14 +104,20 @@ public class AnamnesisMvcTests : IClassFixture<MvcFactory>
         Assert.Equal(FillingStatus.Pending, filling.Status);
         await client.GetHtmlAsync($"/Anamnesis/Fill/{filling.Id}");
 
-        var required = _f.Run((db, _) => db.AnamnesisQuestions.Single(q => q.IsRequired && q.Text.StartsWith("Qual é o motivo")));
-        var sleep = _f.Run((db, _) => db.AnamnesisQuestions.Single(q => q.Text.StartsWith("Como avalia a qualidade")));
-        var habits = _f.Run((db, _) => db.AnamnesisQuestions.Single(q => q.Text.StartsWith("Hábitos que se aplicam")));
+        var required = _f.Run((db, _) =>
+        {
+            var q = db.AnamnesisQuestions.Single(q => q.Text.StartsWith("O que trouxe você"));
+            q.IsRequired = true;
+            db.SaveChanges();
+            return q;
+        });
+        var sleep = _f.Run((db, _) => db.AnamnesisQuestions.Single(q => q.Text == "Sono"));
+        var habits = _f.Run((db, _) => db.AnamnesisQuestions.Single(q => q.Text.StartsWith("Emoções mais")));
 
         // Concluir sem a obrigatória é rejeitado e mantém o que foi digitado.
         var rejected = await client.PostFormAsync($"/Anamnesis/Fill/{filling.Id}", new List<KeyValuePair<string, string>>
         {
-            new("intent", "complete"), new($"q_{sleep.Id}", "Boa"),
+            new("intent", "complete"), new($"q_{sleep.Id}", "Bom"),
         }, $"/Anamnesis/Fill/{filling.Id}");
         Assert.Equal(HttpStatusCode.OK, rejected.StatusCode);
         var html = await rejected.Content.ReadAsStringAsync();
@@ -118,16 +126,16 @@ public class AnamnesisMvcTests : IClassFixture<MvcFactory>
         // Rascunho salva parcial e vira "em andamento".
         var draft = await client.PostFormAsync($"/Anamnesis/Fill/{filling.Id}", new List<KeyValuePair<string, string>>
         {
-            new("intent", "save"), new($"q_{sleep.Id}", "Boa"), new($"q_{habits.Id}", "Tabagismo"), new($"q_{habits.Id}", "Consumo de álcool"),
+            new("intent", "save"), new($"q_{sleep.Id}", "Bom"), new($"q_{habits.Id}", "Ansiedade"), new($"q_{habits.Id}", "Medo"),
         }, $"/Anamnesis/Fill/{filling.Id}");
         Assert.Equal(HttpStatusCode.Redirect, draft.StatusCode);
         Assert.Equal(FillingStatus.InProgress, _f.Run((db, _) => db.AnamnesisFillings.Single(x => x.Id == filling.Id).Status));
-        Assert.Equal("Tabagismo\nConsumo de álcool", _f.Run((db, _) => db.AnamnesisAnswers.Single(a => a.FillingId == filling.Id && a.QuestionId == habits.Id).Value));
+        Assert.Equal("Ansiedade\nMedo", _f.Run((db, _) => db.AnamnesisAnswers.Single(a => a.FillingId == filling.Id && a.QuestionId == habits.Id).Value));
 
         // Concluir com tudo certo.
         var done = await client.PostFormAsync($"/Anamnesis/Fill/{filling.Id}", new List<KeyValuePair<string, string>>
         {
-            new("intent", "complete"), new($"q_{required.Id}", "Ansiedade"), new($"q_{sleep.Id}", "Boa"),
+            new("intent", "complete"), new($"q_{required.Id}", "Ansiedade"), new($"q_{sleep.Id}", "Bom"),
         }, $"/Anamnesis/Fill/{filling.Id}");
         Assert.Equal(HttpStatusCode.Redirect, done.StatusCode);
         var finished = _f.Run((db, _) => db.AnamnesisFillings.Single(x => x.Id == filling.Id));
@@ -148,7 +156,7 @@ public class AnamnesisMvcTests : IClassFixture<MvcFactory>
         var patient = NewPatient("Paciente Opção");
         await client.PostFormAsync("/Anamnesis/Start", new { patientId = patient.Id, formId = form.Id }, "/Anamnesis/Start");
         var filling = _f.Run((db, _) => db.AnamnesisFillings.Single(x => x.PatientId == patient.Id));
-        var sleep = _f.Run((db, _) => db.AnamnesisQuestions.Single(q => q.Text.StartsWith("Como avalia a qualidade")));
+        var sleep = _f.Run((db, _) => db.AnamnesisQuestions.Single(q => q.Text == "Sono"));
 
         var response = await client.PostFormAsync($"/Anamnesis/Fill/{filling.Id}", new List<KeyValuePair<string, string>>
         {
@@ -168,7 +176,7 @@ public class AnamnesisMvcTests : IClassFixture<MvcFactory>
         var patient = NewPatient("Paciente Histórico Ficha");
         await client.PostFormAsync("/Anamnesis/Start", new { patientId = patient.Id, formId = form.Id }, "/Anamnesis/Start");
         var filling = _f.Run((db, _) => db.AnamnesisFillings.Single(x => x.PatientId == patient.Id));
-        var q = _f.Run((db, _) => db.AnamnesisQuestions.Single(x => x.Text.StartsWith("Com quem mora")));
+        var q = _f.Run((db, _) => db.AnamnesisQuestions.Single(x => x.Text.StartsWith("Quem criou")));
         await client.PostFormAsync($"/Anamnesis/Fill/{filling.Id}", new List<KeyValuePair<string, string>>
             { new("intent", "save"), new($"q_{q.Id}", "Com a família") }, $"/Anamnesis/Fill/{filling.Id}");
 

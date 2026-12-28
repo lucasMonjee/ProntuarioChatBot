@@ -14,7 +14,7 @@
             <form-field asp-for="Input.HelpText" label="Texto de apoio (opcional)" class="span-2" hint="Aparece abaixo da pergunta, para orientar o preenchimento." />
             <form-field asp-for="Input.Type" type="select" label="Tipo de resposta" items="types" />
             <div class="field" id="options-field" data-option-types="@optionTypes">
-                <form-field asp-for="Input.Options" type="textarea" rows="5" label="Opções (uma por linha)" hint="Obrigatório para escolha única e múltipla escolha." />
+                <form-field asp-for="Input.Options" type="textarea" rows="5" label="Opções (uma por linha)" hint="Na tabela, a 1ª linha traz as colunas separadas por | e as demais são as linhas. Coluna terminada em ? vira Sim ou Não." />
             </div>
             <form-field asp-for="Input.IsRequired" type="checkbox" label="Resposta obrigatória para concluir a anamnese" class="span-2" />
             <form-field asp-for="Input.IsActive" type="checkbox" label="Pergunta ativa" class="span-2" />

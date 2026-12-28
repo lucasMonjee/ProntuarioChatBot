@@ -45,6 +45,11 @@ public sealed class GetPatientAppointmentsTool(IAppointmentRepository appointmen
         foreach (var a in items)
         {
             sb.AppendLine($"[{a.ScheduledAt:dd/MM/yyyy HH:mm}] {PatientService.StatusLabel(a.Status)} — {ToolSchema.Truncate(a.Description, MaxText)}");
+            if (a.Therapy is not null) sb.AppendLine($"  Terapia: {a.Therapy}");
+            if (a.DiscomfortBefore is not null) sb.AppendLine($"  Incômodo antes (0 a 10): {a.DiscomfortBefore}");
+            if (a.DiscomfortAfter is not null) sb.AppendLine($"  Incômodo depois (0 a 10): {a.DiscomfortAfter}");
+            if (a.Complaints is not null) sb.AppendLine($"  Queixas do dia: {ToolSchema.Truncate(a.Complaints, MaxText)}");
+            if (a.Technique is not null) sb.AppendLine($"  Técnica / pontos: {ToolSchema.Truncate(a.Technique, MaxText)}");
             if (!string.IsNullOrWhiteSpace(a.ProfessionalNotes)) sb.AppendLine($"  Observações: {ToolSchema.Truncate(a.ProfessionalNotes, MaxText)}");
             if (!string.IsNullOrWhiteSpace(a.Evolution)) sb.AppendLine($"  Evolução: {ToolSchema.Truncate(a.Evolution, MaxText)}");
         }
@@ -88,7 +93,7 @@ public sealed class GetPatientAnamnesisTool(IAnamnesisRepository anamnesis) : IA
             foreach (var q in questions)
             {
                 var values = AnamnesisRules.Split(answers.GetValueOrDefault(q.Id));
-                var text = values.Length == 0 ? "(sem resposta)" : ToolSchema.Truncate(AnamnesisService.Display(q, values), 600);
+                var text = values.Length == 0 ? "(sem resposta)" : ToolSchema.Truncate(AnamnesisService.Display(q, values), q.Type == QuestionType.Table ? 2000 : 600);
                 sb.AppendLine($"- {q.Text} [id: {q.Id}]: {text}");
             }
         }

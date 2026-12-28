@@ -16,7 +16,7 @@ public sealed class AnamnesisInviteService(
     /// Versão do termo mostrado em <c>Views/PatientForm/_Consent.cshtml</c>. Mude sempre que o texto mudar:
     /// ela fica gravada no aceite de cada paciente.
     /// </summary>
-    public const string ConsentVersion = "2026-12";
+    public const string ConsentVersion = "2026-12-b";
 
     private DateTime Now => time.GetUtcNow().UtcDateTime;
 
@@ -32,7 +32,7 @@ public sealed class AnamnesisInviteService(
         if (status != PatientStatus.Active) return OpResult<string>.Fail("Este paciente está inativo.", "patientId");
         var form = await forms.GetFormAsync(formId, ct);
         if (form is null || !form.IsActive) return OpResult<string>.Fail("Selecione um formulário ativo.", "formId");
-        if ((await forms.ListActiveQuestionsOfFormAsync(formId, ct)).Count == 0)
+        if ((await PatientSectionsAsync(formId, ct)).Count == 0)
             return OpResult<string>.Fail("Este formulário não tem perguntas ativas.", "formId");
 
         var now = Now;
@@ -77,9 +77,14 @@ public sealed class AnamnesisInviteService(
     {
         var usable = await FindUsableAsync(token, ct);
         if (usable is not var (_, form)) return null;
-        var categories = await forms.ListCategoriesWithQuestionsAsync(form.Id, ct);
-        return new PublicFormView(form.Name,
-            AnamnesisService.BuildViews(categories, new Dictionary<Guid, string>(), includeAnsweredInactive: false));
+        return new PublicFormView(form.Name, await PatientSectionsAsync(form.Id, ct));
+    }
+
+    /// <summary>Seções e perguntas ativas que o paciente responde (sem as que são só da equipe).</summary>
+    private async Task<List<CategoryView>> PatientSectionsAsync(Guid formId, CancellationToken ct)
+    {
+        var categories = await forms.ListCategoriesWithQuestionsAsync(formId, ct);
+        return AnamnesisService.BuildViews(categories.Where(c => !c.StaffOnly), new Dictionary<Guid, string>(), includeAnsweredInactive: false);
     }
 
     public async Task<SubmitResult> SubmitAsync(
@@ -88,10 +93,10 @@ public sealed class AnamnesisInviteService(
         var usable = await FindUsableAsync(token, ct);
         if (usable is not var (invite, form)) return new SubmitResult(SubmitStatus.InvalidLink, new OpResult());
 
-        var questions = await forms.ListActiveQuestionsOfFormAsync(form.Id, ct);
+        var questions = (await PatientSectionsAsync(form.Id, ct)).SelectMany(c => c.Questions).Select(q => q.Question);
         var (result, cleaned) = AnamnesisService.Validate(questions, submitted, complete: true);
         if (result.Succeeded && cleaned.Values.All(v => v.Length == 0)) result.Add("", "Responda pelo menos uma pergunta.");
-        if (!consent) result.Add("consent", "Para enviar, é preciso aceitar o uso dos dados.");
+        if (!consent) result.Add("consent", "Para enviar, é preciso aceitar o termo de consentimento.");
         if (!result.Succeeded) return new SubmitResult(SubmitStatus.InvalidAnswers, result);
 
         var now = Now;

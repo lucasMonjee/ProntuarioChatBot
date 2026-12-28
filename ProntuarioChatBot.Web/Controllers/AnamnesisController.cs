@@ -117,9 +117,9 @@ public sealed class AnamnesisController(AnamnesisService anamnesis, AnamnesisInv
     public async Task<IActionResult> Forms(CancellationToken ct) => View(await anamnesis.ListFormsAsync(ct));
 
     [HttpPost, RequirePermission(Permission.ConfigureForms)]
-    public async Task<IActionResult> CreateSample(CancellationToken ct)
+    public async Task<IActionResult> CreateStandard(CancellationToken ct)
     {
-        var result = await anamnesis.CreateSampleAsync(User.GetUserId(), ct);
+        var result = await anamnesis.CreateStandardAsync(User.GetUserId(), ct);
         if (!result.Succeeded) { TempData["Error"] = result.FirstError; return RedirectToAction(nameof(Forms)); }
         TempData["Success"] = "Modelo de exemplo criado. Personalize as categorias e perguntas.";
         return RedirectToAction(nameof(Design), new { id = result.Value!.Id });

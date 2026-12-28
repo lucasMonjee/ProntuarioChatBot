@@ -21,7 +21,7 @@ public sealed class OllamaClient(HttpClient http, IRuntimeSettings settings) : I
             ["model"] = o.Model,
             ["stream"] = false,
             ["messages"] = new JsonArray(messages.Select(m => (JsonNode)m.DeepClone()).ToArray()),
-            ["options"] = new JsonObject { ["temperature"] = o.Temperature },
+            ["options"] = new JsonObject { ["temperature"] = o.Temperature, ["num_ctx"] = Math.Max(2048, o.ContextLength) },
         };
         if (tools.Count > 0)
             body["tools"] = new JsonArray(tools.Select(t => (JsonNode)t.DeepClone()).ToArray());

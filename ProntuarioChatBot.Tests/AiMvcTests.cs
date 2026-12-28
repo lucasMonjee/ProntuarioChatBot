@@ -193,6 +193,51 @@ public class AiMvcTests : IClassFixture<MvcFactory>
     }
 
     [Fact]
+    public async Task Analysis_receives_the_record_even_if_the_model_consults_nothing()
+    {
+        var (client, user) = await _f.LoginAsync(UserRole.Professional);
+        var patient = NewPatient(user, name: "Paciente Dados");
+        var other = NewPatient(user, name: "Outro Paciente");
+        _f.Run((db, _) =>
+        {
+            var now = DateTime.UtcNow;
+            var question = new AnamnesisQuestion { Text = "Motivo da consulta?", Type = QuestionType.LongText, Order = 1 };
+            var form = new AnamnesisForm
+            {
+                Name = $"Ficha {Guid.NewGuid():N}", CreatedAt = now, UpdatedAt = now,
+                Categories = { new AnamnesisCategory { Name = "Geral", Order = 1, Questions = { question } } },
+            };
+            db.Add(form);
+            db.Add(new AnamnesisFilling
+            {
+                PatientId = patient.Id, FormId = form.Id, AuthorUserId = user.Id, Status = FillingStatus.Submitted, CreatedAt = now, UpdatedAt = now,
+                Answers = { new AnamnesisAnswer { QuestionId = question.Id, Value = "Insônia há dois meses" } },
+            });
+            db.Add(new Appointment
+            {
+                PatientId = patient.Id, ProfessionalUserId = user.Id, ScheduledAt = DateTime.Today, Description = "Primeira sessão",
+                Evolution = "Dormiu melhor", CreatedAt = now, UpdatedAt = now,
+            });
+            db.Add(new RecordEntry { PatientId = patient.Id, AuthorUserId = user.Id, Content = "Anotação do paciente", CreatedAt = now });
+            db.Add(new RecordEntry { PatientId = other.Id, AuthorUserId = user.Id, Content = "Segredo alheio", CreatedAt = now });
+            return db.SaveChanges();
+        });
+        _f.Ollama.Say("1) Resumo do caso: insônia.");
+
+        await client.PostFormAsync("/Ai/StartAnalysis", new { patientId = patient.Id }, "/Ai");
+
+        var system = _f.Ollama.Calls[^1][0]["content"]!.GetValue<string>();
+        Assert.Contains("Insônia há dois meses", system);
+        Assert.Contains("Dormiu melhor", system);
+        Assert.Contains("Anotação do paciente", system);
+        Assert.DoesNotContain("Segredo alheio", system);
+        Assert.DoesNotContain("[id:", system);
+        var sources = _f.Run((db, _) => db.AiChatMessages.Single(m => m.Role == MessageRole.Assistant
+            && db.AiChats.Any(c => c.Id == m.ChatId && c.PatientId == patient.Id)).SourcesJson)!;
+        Assert.Contains("Anamnese do paciente", JsonSerializer.Deserialize<List<string>>(sources)!);
+    }
+
+    [Fact]
     public async Task Observation_is_saved_only_with_write_access()
     {
         var (client, user) = await _f.LoginAsync(UserRole.Professional);
@@ -229,6 +274,24 @@ public class AiMvcTests : IClassFixture<MvcFactory>
             original.Enabled = true;
             await admin.SaveAsync("Ollama", original);
         }
+    }
+
+    [Fact]
+    public async Task Error_reply_is_not_sent_back_to_the_model_as_its_own_answer()
+    {
+        var (client, user) = await _f.LoginAsync(UserRole.Professional);
+        var chatId = await OpenChatAsync(client, NewPatient(user).Id);
+        _f.Ollama.Fail();
+        var failed = await SendAsync(client, chatId, "Primeira pergunta");
+        var error = failed.GetProperty("messages")[0].GetProperty("content").GetString()!;
+
+        _f.Ollama.Say("Agora sim.");
+        await SendAsync(client, chatId, "Segunda pergunta");
+
+        var sent = _f.Ollama.Calls[^1].Select(m => m["content"]!.GetValue<string>()).ToList();
+        Assert.DoesNotContain(error, sent);
+        Assert.Contains("Primeira pergunta", sent);
+        Assert.Contains(error, await client.GetHtmlAsync($"/Ai/Chat/{chatId}")); // a pessoa continua vendo o aviso
     }
 
     [Fact]

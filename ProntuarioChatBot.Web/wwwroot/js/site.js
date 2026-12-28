@@ -132,6 +132,14 @@
         });
     });
 
+    /* ---- Aviso ao sair sem enviar ---- */
+    $$('form[data-warn-unsaved]').forEach(function (form) {
+        var dirty = false;
+        form.addEventListener('input', function () { dirty = true; });
+        form.addEventListener('submit', function () { dirty = false; });
+        window.addEventListener('beforeunload', function (e) { if (dirty) e.preventDefault(); });
+    });
+
     /* ---- Fecha o menu do usuário ao clicar fora ---- */
     document.addEventListener('click', function (e) {
         $$('details.user-menu[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });

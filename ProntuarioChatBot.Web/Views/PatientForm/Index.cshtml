@@ -4,9 +4,11 @@
     ViewData["Title"] = "Ficha para preencher";
 }
 <h1>@Model.Form.FormName</h1>
-<p class="muted">Responda com calma. As perguntas com <span class="req-mark">*</span> são obrigatórias. Envie tudo de uma vez: ao fechar a página antes de enviar, as respostas se perdem.</p>
+<p class="muted">Responda com calma e deixe em branco o que não quiser responder.
+    @if (Model.Form.Categories.Any(c => c.Questions.Any(q => q.Question.IsRequired))) { <text>Só as perguntas com <span class="req-mark">*</span> são obrigatórias.</text> }
+    Envie tudo de uma vez: ao fechar a página antes de enviar, as respostas se perdem.</p>
 <partial name="_ValidationSummary" />
-<form method="post" class="card" asp-antiforgery="false" novalidate>
+<form method="post" class="card" asp-antiforgery="false" novalidate data-warn-unsaved>
     <partial name="_Questions" model="Model.Form.Categories" />
     <partial name="_Consent" model="Model.Accepted" />
     <button type="submit" class="btn btn-primary btn-block"><icon name="send" />Enviar respostas</button>

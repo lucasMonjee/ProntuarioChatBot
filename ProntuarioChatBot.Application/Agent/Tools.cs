@@ -72,12 +72,13 @@ public sealed class ToolExecutor(
     SensitiveOperationConfirmationService confirmations,
     ILogger<ToolExecutor> log)
 {
-    private const int MaxResultLength = 8000;
+    private const int MaxResultLength = 12000;
     private const string Denied = "Acesso negado ou paciente não encontrado. Informe ao usuário que não é possível acessar.";
 
     private readonly Dictionary<string, IAgentTool> _tools = tools.ToDictionary(t => t.Name, StringComparer.Ordinal);
 
-    public IReadOnlyList<JsonObject> Definitions() => _tools.Values.Select(t => new JsonObject
+    /// <param name="only">Se informado, oferece ao modelo apenas estas ferramentas.</param>
+    public IReadOnlyList<JsonObject> Definitions(IReadOnlyCollection<string>? only = null) => _tools.Values.Where(t => only is null || only.Contains(t.Name)).Select(t => new JsonObject
     {
         ["type"] = "function",
         ["function"] = new JsonObject
