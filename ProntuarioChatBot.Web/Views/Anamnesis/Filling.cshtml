@@ -2,13 +2,14 @@
 @{
     var f = Model.Filling;
     ViewData["Title"] = Model.FormName;
+    ViewData["Help"] = "Aqui estão as respostas desta ficha. É só ler, descendo a tela.";
     ViewData["Subtitle"] = $"Paciente: {Model.PatientName}";
     var total = Model.Categories.Sum(c => c.Questions.Count);
     var answered = Model.Categories.Sum(c => c.Questions.Count(q => q.Answered));
 }
 @section Actions {
     <a class="btn btn-ghost" asp-controller="Patients" asp-action="Details" asp-route-id="@f.PatientId"><icon name="chevron-left" />Paciente</a>
-    @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-primary" asp-action="Fill" asp-route-id="@f.Id"><icon name="edit" />Preencher / editar</a> }
+    @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-primary" asp-action="Fill" asp-route-id="@f.Id" data-tour-title="Completar a ficha" data-tour="Clique aqui para corrigir uma resposta ou escrever a sua avaliação, que o paciente não vê."><icon name="edit" />Preencher / editar</a> }
 }
 @if (f.Status == FillingStatus.Submitted)
 {

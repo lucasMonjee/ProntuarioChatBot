@@ -1,7 +1,7 @@
 @model AnamnesisForm
 @{
     ViewData["Title"] = Model.Name;
-    ViewData["Subtitle"] = "Monte as categorias (seções) e as perguntas do formulário";
+    ViewData["Subtitle"] = "Clique em uma categoria para ver e editar as perguntas";
 }
 @section Actions {
     <a class="btn btn-ghost" asp-action="Forms"><icon name="chevron-left" />Modelos</a>
@@ -19,49 +19,54 @@
 @foreach (var cat in Model.Categories)
 {
     <div class="card designer-cat">
-        <div class="card-head">
-            <div><h2>@cat.Name @if (cat.StaffOnly) { <badge tone="neutral">Só a equipe</badge> }</h2>@if (!string.IsNullOrWhiteSpace(cat.Description)) { <span class="muted">@cat.Description</span> }</div>
-            <div class="row-actions">
-                <form asp-action="CategoryMove" asp-route-id="@cat.Id" method="post"><input type="hidden" name="direction" value="-1" /><button class="btn btn-ghost btn-sm" title="Mover para cima"><icon name="arrow-up" /></button></form>
-                <form asp-action="CategoryMove" asp-route-id="@cat.Id" method="post"><input type="hidden" name="direction" value="1" /><button class="btn btn-ghost btn-sm" title="Mover para baixo"><icon name="arrow-down" /></button></form>
-                <a class="btn btn-ghost btn-sm" asp-action="CategoryEdit" asp-route-id="@cat.Id" title="Editar categoria"><icon name="edit" /></a>
+        <div class="designer-menu">
+            <more-menu>
+                <a class="menu-item" asp-action="CategoryEdit" asp-route-id="@cat.Id"><icon name="edit" />Editar categoria</a>
+                <form asp-action="CategoryMove" asp-route-id="@cat.Id" method="post"><input type="hidden" name="direction" value="-1" /><button class="menu-item"><icon name="arrow-up" />Mover para cima</button></form>
+                <form asp-action="CategoryMove" asp-route-id="@cat.Id" method="post"><input type="hidden" name="direction" value="1" /><button class="menu-item"><icon name="arrow-down" />Mover para baixo</button></form>
                 <form asp-action="CategoryDelete" asp-route-id="@cat.Id" method="post" data-no-loading
                       data-confirm="Excluir a categoria “@cat.Name” e suas perguntas sem respostas?" data-confirm-title="Excluir categoria">
-                    <button class="btn btn-ghost btn-sm" title="Excluir categoria"><icon name="trash" /></button>
+                    <button class="menu-item menu-danger"><icon name="trash" />Excluir categoria</button>
                 </form>
-            </div>
+            </more-menu>
         </div>
-        @if (cat.Questions.Count == 0)
-        {
-            <p class="muted">Nenhuma pergunta nesta categoria.</p>
-        }
-        else
-        {
-            <ul class="list">
-            @foreach (var q in cat.Questions)
-            {
-                <li class="@(q.IsActive ? "" : "is-inactive")">
-                    <div>
-                        <span class="cell-main">@q.Text</span>
-                        <span class="cell-sub">
-                            @AnamnesisRules.TypeLabel(q.Type)
-                            @if (q.IsRequired) { <text> · obrigatória</text> }
-                            @if (!q.IsActive) { <text> · desativada</text> }
-                        </span>
-                    </div>
-                    <div class="row-actions">
-                        <form asp-action="QuestionMove" asp-route-id="@q.Id" method="post"><input type="hidden" name="direction" value="-1" /><button class="btn btn-ghost btn-sm" title="Mover para cima"><icon name="arrow-up" /></button></form>
-                        <form asp-action="QuestionMove" asp-route-id="@q.Id" method="post"><input type="hidden" name="direction" value="1" /><button class="btn btn-ghost btn-sm" title="Mover para baixo"><icon name="arrow-down" /></button></form>
-                        <a class="btn btn-ghost btn-sm" asp-action="QuestionEdit" asp-route-id="@q.Id" title="Editar pergunta"><icon name="edit" /></a>
-                        <form asp-action="QuestionDelete" asp-route-id="@q.Id" method="post" data-no-loading
-                              data-confirm="Excluir esta pergunta? Se já tiver respostas, ela será apenas desativada." data-confirm-title="Excluir pergunta">
-                            <button class="btn btn-ghost btn-sm" title="Excluir pergunta"><icon name="trash" /></button>
-                        </form>
-                    </div>
-                </li>
-            }
-            </ul>
-        }
-        <a class="btn btn-secondary btn-sm" asp-action="QuestionCreate" asp-route-categoryId="@cat.Id"><icon name="plus" />Adicionar pergunta</a>
+        <details data-remember="cat-@cat.Id" open="@(cat.Questions.Count == 0)">
+            <summary>
+                <icon name="chevron-down" />
+                <span class="designer-title">@cat.Name</span>
+                @if (cat.StaffOnly) { <badge tone="neutral">Só a equipe</badge> }
+                <span class="muted">@cat.Questions.Count @(cat.Questions.Count == 1 ? "pergunta" : "perguntas")</span>
+            </summary>
+            <div class="designer-body">
+                @if (!string.IsNullOrWhiteSpace(cat.Description)) { <p class="muted">@cat.Description</p> }
+                <ul class="list">
+                @foreach (var q in cat.Questions)
+                {
+                    <li class="@(q.IsActive ? "" : "is-inactive")">
+                        <div>
+                            <span class="cell-main">@q.Text</span>
+                            <span class="cell-sub">
+                                @AnamnesisRules.TypeLabel(q.Type)
+                                @if (q.IsRequired) { <text> · obrigatória</text> }
+                                @if (!q.IsActive) { <text> · desativada</text> }
+                            </span>
+                        </div>
+                        <div class="row-actions">
+                            <a class="btn btn-ghost btn-sm" asp-action="QuestionEdit" asp-route-id="@q.Id"><icon name="edit" />Editar</a>
+                            <more-menu>
+                                <form asp-action="QuestionMove" asp-route-id="@q.Id" method="post"><input type="hidden" name="direction" value="-1" /><button class="menu-item"><icon name="arrow-up" />Mover para cima</button></form>
+                                <form asp-action="QuestionMove" asp-route-id="@q.Id" method="post"><input type="hidden" name="direction" value="1" /><button class="menu-item"><icon name="arrow-down" />Mover para baixo</button></form>
+                                <form asp-action="QuestionDelete" asp-route-id="@q.Id" method="post" data-no-loading
+                                      data-confirm="Excluir esta pergunta? Se já tiver respostas, ela será apenas desativada." data-confirm-title="Excluir pergunta">
+                                    <button class="menu-item menu-danger"><icon name="trash" />Excluir pergunta</button>
+                                </form>
+                            </more-menu>
+                        </div>
+                    </li>
+                }
+                </ul>
+                <a class="btn btn-secondary btn-sm" asp-action="QuestionCreate" asp-route-categoryId="@cat.Id"><icon name="plus" />Adicionar pergunta</a>
+            </div>
+        </details>
     </div>
 }

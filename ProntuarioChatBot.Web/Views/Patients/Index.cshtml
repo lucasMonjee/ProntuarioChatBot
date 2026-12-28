@@ -1,6 +1,7 @@
 @model PatientListViewModel
 @{
     ViewData["Title"] = "Pacientes";
+    ViewData["Help"] = "Aqui fica a lista de todas as pessoas que você atende.";
     ViewData["Subtitle"] = "Cadastro e consulta de pacientes";
     var q = Model.Query;
     var paged = Model.Page;
@@ -9,7 +10,7 @@
 @section Actions {
     @if (User.HasPermission(Permission.EditPatients))
     {
-        <a class="btn btn-primary" asp-action="Create"><icon name="user-plus" />Novo paciente</a>
+        <a class="btn btn-primary" asp-action="Create" data-tour-title="Cadastrar alguém" data-tour="Clique aqui quando chegar uma pessoa nova. Só o nome é obrigatório; o resto pode ser preenchido depois."><icon name="user-plus" />Novo paciente</a>
     }
 }
 
@@ -17,7 +18,7 @@
     <form method="get" class="filters" data-autosubmit>
         <div class="field field-grow">
             <label for="search">Buscar</label>
-            <div class="search-box"><icon name="search" /><input id="search" name="search" value="@q.Search" class="input" placeholder="Nome, CPF, telefone ou e-mail" /></div>
+            <div class="search-box" data-tour-title="Procurar uma pessoa" data-tour="Escreva o nome aqui e aperte a tecla Enter do teclado."><icon name="search" /><input id="search" name="search" value="@q.Search" class="input" placeholder="Nome, CPF, telefone ou e-mail" /></div>
         </div>
         <div class="field">
             <label for="status">Situação</label>
@@ -28,7 +29,7 @@
             </select>
         </div>
         <input type="hidden" name="sort" value="@q.Sort" /><input type="hidden" name="dir" value="@q.Dir" />
-        <button class="btn btn-secondary" type="submit"><icon name="filter" />Filtrar</button>
+        <button class="btn btn-secondary" type="submit"><icon name="search" />Buscar</button>
         @if (filtered) { <a class="btn btn-ghost" asp-action="Index">Limpar</a> }
     </form>
 
@@ -38,11 +39,10 @@
     }
     else
     {
-        <div class="table-wrap">
+        <div class="table-wrap" data-tour-title="A lista" data-tour="Clique em cima da pessoa para abrir tudo dela: dados, sessões e fichas.">
             <table class="table">
                 <thead>
                     <tr>
-                        <th class="col-extra">ID</th>
                         <th><sort-link field="name" sort="@q.Sort" dir="@q.Dir">Nome completo</sort-link></th>
                         <th class="col-extra">CPF</th>
                         <th><sort-link field="phone" sort="@q.Sort" dir="@q.Dir">Telefone</sort-link></th>
@@ -55,8 +55,7 @@
                 <tbody>
                 @foreach (var p in paged.Items)
                 {
-                    <tr>
-                        <td class="col-extra" data-label="ID"><code>@Fmt.ShortId(p.Id)</code></td>
+                    <tr data-href="@Url.Action("Details", new { id = p.Id })">
                         <td class="cell-title"><a class="cell-main" asp-action="Details" asp-route-id="@p.Id">@p.FullName</a></td>
                         <td class="col-extra nowrap" data-label="CPF">@Fmt.CpfMasked(p.Cpf)</td>
                         <td class="nowrap" data-label="Telefone">@Fmt.Phone(p.Phone)</td>
@@ -64,12 +63,14 @@
                         <td class="col-extra nowrap" data-label="Cadastro">@AppTime.Format(p.CreatedAt, "dd/MM/yyyy")</td>
                         <td data-label="Situação"><badge tone="@(p.Status == PatientStatus.Active ? "success" : "neutral")">@(p.Status == PatientStatus.Active ? "Ativo" : "Inativo")</badge></td>
                         <td class="actions">
-                            <a class="btn btn-ghost btn-sm" asp-action="Details" asp-route-id="@p.Id" title="Visualizar"><icon name="eye" /></a>
                             @if (User.HasPermission(Permission.EditPatients))
                             {
-                                <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@p.Id" title="Editar"><icon name="edit" /></a>
+                                <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@p.Id"><icon name="edit" />Editar</a>
                             }
-                            <a class="btn btn-ghost btn-sm" asp-action="History" asp-route-id="@p.Id" title="Histórico"><icon name="history" /></a>
+                            <more-menu>
+                                <a class="menu-item" asp-action="Details" asp-route-id="@p.Id"><icon name="eye" />Abrir paciente</a>
+                                <a class="menu-item" asp-action="History" asp-route-id="@p.Id"><icon name="history" />Ver histórico</a>
+                            </more-menu>
                         </td>
                     </tr>
                 }

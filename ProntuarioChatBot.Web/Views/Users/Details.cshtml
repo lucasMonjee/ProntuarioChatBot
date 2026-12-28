@@ -2,7 +2,7 @@
 @{
     var u = Model.User;
     ViewData["Title"] = u.Name;
-    ViewData["Subtitle"] = $"Usuário {Fmt.ShortId(u.Id)} · {RolePermissions.RoleLabel(u.Role)}";
+    ViewData["Subtitle"] = RolePermissions.RoleLabel(u.Role);
 }
 @section Actions {
     <a class="btn btn-ghost" asp-action="Index"><icon name="chevron-left" />Voltar</a>

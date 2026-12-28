@@ -23,7 +23,7 @@
             <tbody>
             @foreach (var f in Model)
             {
-                <tr>
+                <tr data-href="@Url.Action("Design", new { id = f.Id })">
                     <td class="cell-title"><a class="cell-main" asp-action="Design" asp-route-id="@f.Id">@f.Name</a>@if (!string.IsNullOrWhiteSpace(f.Description)) { <span class="cell-sub">@f.Description</span> }</td>
                     <td data-label="Categorias">@f.Categories</td>
                     <td data-label="Perguntas ativas">@f.Questions</td>
@@ -31,12 +31,14 @@
                     <td data-label="Status"><badge tone="@(f.IsActive ? "success" : "neutral")">@(f.IsActive ? "Ativo" : "Inativo")</badge></td>
                     <td class="col-extra nowrap" data-label="Atualizado em">@AppTime.Format(f.UpdatedAt)</td>
                     <td class="actions">
-                        <a class="btn btn-ghost btn-sm" asp-action="Design" asp-route-id="@f.Id" title="Montar formulário"><icon name="edit" /></a>
-                        <a class="btn btn-ghost btn-sm" asp-action="FormEdit" asp-route-id="@f.Id" title="Dados do formulário (nome e ativar/desativar)"><icon name="settings" /></a>
-                        <form asp-action="FormDelete" asp-route-id="@f.Id" method="post" data-no-loading
-                              data-confirm="Excluir a ficha “@f.Name” e todas as perguntas dela? Não dá para desfazer." data-confirm-title="Excluir ficha">
-                            <button class="btn btn-ghost btn-sm" title="Excluir ficha"><icon name="trash" /></button>
-                        </form>
+                        <a class="btn btn-ghost btn-sm" asp-action="Design" asp-route-id="@f.Id"><icon name="edit" />Editar perguntas</a>
+                        <more-menu>
+                            <a class="menu-item" asp-action="FormEdit" asp-route-id="@f.Id"><icon name="settings" />Mudar nome, ativar ou desativar</a>
+                            <form asp-action="FormDelete" asp-route-id="@f.Id" method="post" data-no-loading
+                                  data-confirm="Excluir a ficha “@f.Name” e todas as perguntas dela? Não dá para desfazer." data-confirm-title="Excluir ficha">
+                                <button class="menu-item menu-danger"><icon name="trash" />Excluir ficha</button>
+                            </form>
+                        </more-menu>
                     </td>
                 </tr>
             }

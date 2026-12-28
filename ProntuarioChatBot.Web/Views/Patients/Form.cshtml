@@ -2,6 +2,7 @@
 @{
     var id = ViewData["PatientId"] as Guid?;
     ViewData["Title"] = id is null ? "Novo paciente" : "Editar paciente";
+    ViewData["Help"] = "Aqui você preenche os dados da pessoa. Só o que tem asterisco vermelho é obrigatório.";
     ViewData["Subtitle"] = id is null ? "Preencha os dados do cadastro" : "Atualize os dados do cadastro";
     var statuses = new List<SelectListItem> { new("Ativo", nameof(PatientStatus.Active)), new("Inativo", nameof(PatientStatus.Inactive)) };
 }
@@ -18,7 +19,7 @@
         </div>
         <div class="form-actions">
             <a class="btn btn-ghost" asp-action="@(id is null ? "Index" : "Details")" asp-route-id="@id">Cancelar</a>
-            <button type="submit" class="btn btn-primary"><icon name="check" />Salvar</button>
+            <button type="submit" class="btn btn-primary" data-tour-title="Não esqueça de salvar" data-tour="Quando terminar, clique aqui para guardar os dados."><icon name="check" />Salvar</button>
         </div>
     </form>
 </div>

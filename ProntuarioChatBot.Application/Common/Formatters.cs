@@ -2,7 +2,6 @@ namespace ProntuarioChatBot.Application.Common;
 
 public static class Fmt
 {
-    public static string ShortId(Guid id) => id.ToString("N")[..8].ToUpperInvariant();
 
     public static string Cpf(string? digits) =>
         digits is { Length: 11 } ? $"{digits[..3]}.{digits[3..6]}.{digits[6..9]}-{digits[9..]}" : "—";

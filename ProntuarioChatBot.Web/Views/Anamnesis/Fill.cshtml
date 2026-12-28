@@ -1,5 +1,6 @@
 @model FillingView
 @{
+    ViewData["Help"] = "Aqui você responde ou corrige a ficha. Pode deixar em branco o que não souber.";
     ViewData["Title"] = Model.FormName;
     ViewData["Subtitle"] = $"Paciente: {Model.PatientName}";
 }
@@ -20,9 +21,9 @@
     {
         <form method="post" asp-action="Fill" asp-route-id="@Model.Filling.Id" novalidate>
             <partial name="_Questions" model="Model.Categories" />
-            <div class="form-actions">
+            <div class="form-actions" data-tour-title="Guardar o que escreveu" data-tour="Se ainda falta alguma coisa, clique em Salvar e continuar depois. Se terminou, clique em Concluir.">
                 <a class="btn btn-ghost" asp-action="Index">Sair</a>
-                <button type="submit" name="intent" value="save" class="btn btn-secondary"><icon name="check" />Salvar rascunho</button>
+                <button type="submit" name="intent" value="save" class="btn btn-secondary"><icon name="check" />Salvar e continuar depois</button>
                 <button type="submit" name="intent" value="complete" class="btn btn-primary"><icon name="check" />Concluir anamnese</button>
             </div>
         </form>

@@ -28,25 +28,25 @@
             <a class="nav-item @Active("Home")" asp-controller="Home" asp-action="Index"><icon name="dashboard" />Painel</a>
             @if (User.HasPermission(Permission.ViewPatients))
             {
-                <a class="nav-item @Active("Patients")" asp-controller="Patients" asp-action="Index"><icon name="users" />Pacientes</a>
+                <a class="nav-item @Active("Patients")" data-tour-title="Pacientes" data-tour="É a sua lista de pessoas atendidas. Clique aqui para cadastrar alguém novo ou procurar quem já está cadastrado." asp-controller="Patients" asp-action="Index"><icon name="users" />Pacientes</a>
             }
             @if (User.HasPermission(Permission.ManageAppointments))
             {
-                <a class="nav-item @Active("Appointments")" asp-controller="Appointments" asp-action="Index"><icon name="calendar" />Atendimentos</a>
+                <a class="nav-item @Active("Appointments")" data-tour-title="Atendimentos" data-tour="É como o seu caderno de sessões. Depois de atender, clique aqui para anotar o que foi feito e como a pessoa está." asp-controller="Appointments" asp-action="Index"><icon name="calendar" />Atendimentos</a>
             }
             @if (User.HasPermission(Permission.ViewAnamnesis))
             {
-                <a class="nav-item @Active("Anamnesis")" asp-controller="Anamnesis" asp-action="Index"><icon name="clipboard" />Anamneses</a>
+                <a class="nav-item @Active("Anamnesis")" data-tour-title="Anamneses" data-tour="São as fichas com as perguntas da primeira consulta. Você pode mandar a ficha para a pessoa responder no celular dela e depois ler as respostas aqui." asp-controller="Anamnesis" asp-action="Index"><icon name="clipboard" />Anamneses</a>
             }
             @if (User.HasPermission(Permission.UseAI))
             {
-                <a class="nav-item @Active("Ai")" asp-controller="Ai" asp-action="Index"><icon name="sparkles" />Assistente de IA</a>
+                <a class="nav-item @Active("Ai")" data-tour-title="Assistente de IA" data-tour="É um ajudante do computador. Você escreve uma pergunta sobre um paciente e ele responde. Confira sempre, porque ele pode errar." asp-controller="Ai" asp-action="Index"><icon name="sparkles" />Assistente de IA</a>
             }
 
             @if (User.HasPermission(Permission.ManageUsers) || User.HasPermission(Permission.ManageWhatsApp) ||
                  User.HasPermission(Permission.ManageKnowledgeBase) || User.HasPermission(Permission.ManageSettings))
             {
-                <span class="nav-label">Administração</span>
+                <span class="nav-label" data-tour-title="Administração" data-tour="Aqui ficam os ajustes do sistema. No dia a dia, você não precisa mexer nesta parte.">Administração</span>
             }
             @if (User.HasPermission(Permission.ManageUsers))
             {
@@ -73,6 +73,8 @@
         <header class="topbar">
             <button class="icon-btn only-mobile" id="sidebar-toggle" type="button" aria-label="Abrir menu"><icon name="menu" /></button>
             <div class="topbar-title">@(ViewData["Title"] ?? "Início")</div>
+            <button class="btn btn-secondary" id="tour-open" type="button" data-auto="@(ViewData["AutoTour"] is true ? "1" : "0")" data-seen-url="@Url.Action("TourSeen", "Home")"
+                    data-tour-title="Ajuda" data-tour="Ficou em dúvida? Clique aqui a qualquer hora, e o sistema explica de novo."><icon name="help" />Ajuda</button>
             <details class="user-menu">
                 <summary><span class="avatar">@initials</span><span class="user-name">@User.DisplayName()</span><icon name="chevron-down" /></summary>
                 <div class="user-menu-panel">
@@ -84,7 +86,7 @@
             </details>
         </header>
 
-        <main class="content" id="content">
+        <main class="content" id="content" data-help="@ViewData["Help"]">
             <div class="page-header">
                 <div>
                     <h1>@ViewData["Title"]</h1>
@@ -105,6 +107,7 @@
 <div class="loading-overlay" id="loading" hidden><div class="spinner" role="status" aria-label="Carregando"></div></div>
 
 <script src="~/js/site.js" asp-append-version="true"></script>
+<script src="~/js/tour.js" asp-append-version="true"></script>
 @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

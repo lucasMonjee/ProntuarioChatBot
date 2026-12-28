@@ -1,6 +1,7 @@
 @model InviteAnamnesisViewModel
 @{
     ViewData["Title"] = "Enviar ficha para o paciente";
+    ViewData["Help"] = "Aqui você cria um link, que é um endereço para a pessoa abrir no celular e responder à ficha.";
     ViewData["Subtitle"] = "Gere um link, copie e envie. A pessoa responde pelo celular, sem senha.";
 }
 @if (Model.PatientId is { } back)
@@ -14,7 +15,7 @@
     <div class="card">
         <h2>Link pronto</h2>
         <p>Copie e envie para <strong>@Model.Patients.FirstOrDefault(p => p.Id == Model.PatientId).Name</strong>. Confira o contato antes: o link é só desta pessoa.</p>
-        <div class="copy-row">
+        <div class="copy-row" data-tour-title="Copiar e enviar" data-tour="Clique em Copiar link. Depois abra a conversa com a pessoa, cole a mensagem e envie.">
             <input id="invite-link" class="input" value="@Model.Link" readonly aria-label="Link da ficha" />
             <button type="button" class="btn btn-primary" data-copy="#invite-link"><icon name="clipboard" />Copiar link</button>
         </div>
@@ -32,7 +33,7 @@
     else
     {
         <form method="post" asp-action="Invite" asp-route-patientId="">
-            <div class="form-grid">
+            <div class="form-grid" data-tour-title="Escolha a pessoa e a ficha" data-tour="Clique em cada caixinha e escolha na lista que abrir.">
                 <div class="field">
                     <label for="patientId" class="required">Paciente</label>
                     <select id="patientId" name="patientId" class="input">
@@ -56,7 +57,7 @@
             </div>
             <p class="muted">Um link anterior ainda não respondido, do mesmo formulário, deixa de funcionar.</p>
             <div class="form-actions">
-                <button type="submit" class="btn btn-primary"><icon name="send" />Gerar link</button>
+                <button type="submit" class="btn btn-primary" data-tour-title="Gerar o link" data-tour="Depois de escolher, clique aqui. O link aparece no alto da tela, pronto para copiar."><icon name="send" />Gerar link</button>
             </div>
         </form>
     }
