@@ -121,8 +121,16 @@ public sealed class AnamnesisController(AnamnesisService anamnesis, AnamnesisInv
     {
         var result = await anamnesis.CreateStandardAsync(User.GetUserId(), ct);
         if (!result.Succeeded) { TempData["Error"] = result.FirstError; return RedirectToAction(nameof(Forms)); }
-        TempData["Success"] = "Modelo de exemplo criado. Personalize as categorias e perguntas.";
+        TempData["Success"] = "Ficha adicionada. Se quiser, ajuste as categorias e perguntas.";
         return RedirectToAction(nameof(Design), new { id = result.Value!.Id });
+    }
+
+    [HttpPost, RequirePermission(Permission.ConfigureForms)]
+    public async Task<IActionResult> FormDelete(Guid id, CancellationToken ct)
+    {
+        var result = await anamnesis.DeleteFormAsync(id, User.GetUserId(), ct);
+        TempData[result.Succeeded ? "Success" : "Error"] = result.Succeeded ? "Ficha excluída." : result.FirstError;
+        return RedirectToAction(nameof(Forms));
     }
 
     [HttpGet, RequirePermission(Permission.ConfigureForms)]

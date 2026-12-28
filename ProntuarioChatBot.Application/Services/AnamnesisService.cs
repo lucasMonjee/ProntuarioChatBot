@@ -54,6 +54,19 @@ public sealed class AnamnesisService(
         return OpResult<AnamnesisForm>.Ok(form);
     }
 
+    /// <summary>Exclui uma ficha nunca usada (categorias e perguntas saem em cascata). As usadas só podem ser desativadas.</summary>
+    public async Task<OpResult> DeleteFormAsync(Guid formId, Guid userId, CancellationToken ct = default)
+    {
+        var form = await repo.FindFormAsync(formId, ct);
+        if (form is null) return OpResult.Fail("Formulário não encontrado.");
+        if (await repo.FormInUseAsync(formId, ct))
+            return OpResult.Fail("Esta ficha já foi usada com pacientes e não pode ser excluída. Você pode desativá-la.");
+        repo.RemoveForm(form);
+        await uow.SaveChangesAsync(ct);
+        await activity.LogAsync(userId, "anamnesis-form-deleted", "AnamnesisForm", formId, "Excluiu um formulário de anamnese", ct);
+        return OpResult.Ok();
+    }
+
     // ======================= Categorias =======================
     public async Task<OpResult<AnamnesisCategory>> SaveCategoryAsync(
         Guid formId, Guid? categoryId, CategoryInput input, Guid userId, CancellationToken ct = default)
