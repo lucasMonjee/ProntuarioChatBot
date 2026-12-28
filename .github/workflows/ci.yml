@@ -69,3 +69,28 @@ jobs:
       # (tags do Docker só aceitam minúsculas, por isso o nome da imagem vem separado do projeto)
       - name: Build da imagem
         run: docker build --build-arg PROJECT=${{ matrix.project }} -t ${{ matrix.image }}:ci .
+
+  compose:
+    name: Configuração do servidor (compose)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      POSTGRES_PASSWORD: ci
+      WEBHOOK_SECRET: ci
+      SEED_EMAIL: ci@example.test
+      SEED_PASSWORD: ci
+      SEED_PHONE: "+5511900000000"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Só o sistema
+        run: docker compose -f docker-compose.yml config --quiet
+
+      - name: Sistema com WhatsApp e IA
+        env:
+          EVOLUTION_API_KEY: ci
+          EVOLUTION_DB_PASSWORD: ci
+        run: docker compose -f docker-compose.yml -f docker-compose.whatsapp.yml config --quiet
+
+      - name: Script de conexão do WhatsApp
+        run: shellcheck deploy/whatsapp-setup.sh
