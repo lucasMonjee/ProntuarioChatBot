@@ -4,3 +4,4 @@ tests/
 .git/
 .env
 *.md
+**/prontuario-local.db*

@@ -125,6 +125,16 @@ dotnet user-secrets set "Webhook:Secret" "<segredo-forte>" --project src/Prontua
 dotnet run --project src/ProntuarioChatBot.Api
 ```
 
+### Ver o sistema localmente (sem PostgreSQL)
+
+```powershell
+dotnet run --project src/ProntuarioChatBot.Web --launch-profile Local
+```
+
+Abra `http://localhost:63793`. O perfil `Local` usa um banco SQLite em arquivo (`src/ProntuarioChatBot.Web/prontuario-local.db`, fora do
+Git) e cria a administradora de teste definida em `Properties/launchSettings.json`. Use só dados fictícios. Se as entidades mudarem, apague o arquivo
+para recriá-lo. O SQLite é recusado fora de Development.
+
 ## Onde fica cada coisa
 
 `Web/Controllers`, `Web/Views`, `Web/ViewModels`, `Web/TagHelpers`, `Web/wwwroot` · `Api/Rest` (REST), `Api/Webhook`,

@@ -16,7 +16,17 @@ public static class Startup
         if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
         {
             using var scope = app.Services.CreateScope();
-            await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+            var database = scope.ServiceProvider.GetRequiredService<AppDbContext>().Database;
+            if (database.IsSqlite())
+            {
+                if (!app.Environment.IsDevelopment())
+                    throw new InvalidOperationException("Database:Provider=Sqlite só é permitido em Development; use PostgreSQL.");
+                await database.EnsureCreatedAsync(); // as migrações são específicas do PostgreSQL
+            }
+            else
+            {
+                await database.MigrateAsync();
+            }
             await scope.ServiceProvider.GetRequiredService<DataSeeder>().SeedAsync(CancellationToken.None);
         }
 
