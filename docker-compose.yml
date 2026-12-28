@@ -27,7 +27,7 @@ services:
       Seed__ProfessionalName: ${SEED_NAME:-Profissional}
       Seed__ProfessionalEmail: ${SEED_EMAIL:?defina no .env}
       Seed__ProfessionalPassword: ${SEED_PASSWORD:?defina no .env}
-      Seed__ProfessionalPhone: ${SEED_PHONE:?defina no .env}
+      Seed__ProfessionalPhone: ${SEED_PHONE:-}
       Database__MigrateOnStartup: "true"
 
   api:
@@ -48,6 +48,7 @@ services:
       - "443:443"
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:-77.216.186.72}
+      SITE_TLS: ${SITE_TLS-tls internal}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

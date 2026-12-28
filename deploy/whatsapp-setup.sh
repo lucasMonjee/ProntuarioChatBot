@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Baixa o modelo de IA e cria a instância do WhatsApp na Evolution API, já ligada à Api do sistema.
+# Baixa o modelo de IA (se o Ollama rodar neste servidor) e cria a instância do WhatsApp na Evolution API, já ligada à Api do sistema.
 # Pode ser executado de novo: se a instância existir, só a configuração do webhook é refeita.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -28,7 +28,7 @@ evo() { # método caminho [json]
 }
 RESPOSTA=$(mktemp); CORPO=$(mktemp); trap 'rm -f "$RESPOSTA" "$CORPO"' EXIT
 
-if [ "${PULAR_MODELO:-}" != 1 ]; then
+if [ "${PULAR_MODELO:-}" != 1 ] && [[ ",$(ler COMPOSE_PROFILES)," == *,ollama,* ]]; then
   echo "Baixando o modelo de IA ($MODELO)..."
   docker compose exec -T ollama ollama pull "$MODELO"
 fi

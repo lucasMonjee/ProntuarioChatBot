@@ -1,8 +1,13 @@
+# Navegadores não informam o nome do site ao abrir um IP; sem isto o Caddy não acha o certificado.
+{
+	default_sni {$SITE_ADDRESS}
+}
+
 # Com IP puro não existe certificado público confiável: "tls internal" usa um certificado
-# autoassinado (o navegador avisa uma vez). Com um DOMÍNIO, defina SITE_ADDRESS=seudominio.com
-# no .env e APAGUE a linha "tls internal": o Caddy obtém o Let's Encrypt sozinho.
+# autoassinado (o navegador avisa). Com um DOMÍNIO apontando para o servidor, defina no .env
+# SITE_ADDRESS=seudominio.com e SITE_TLS= (vazio): o Caddy obtém o Let's Encrypt sozinho.
 {$SITE_ADDRESS} {
-	tls internal
+	{$SITE_TLS}
 
 	@api path /webhooks/* /api/*
 	reverse_proxy @api api:8080
