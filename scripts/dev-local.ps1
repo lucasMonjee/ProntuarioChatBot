@@ -15,7 +15,7 @@
 
 .EXAMPLE
     .\scripts\dev-local.ps1 setup
-    dotnet run --project src\ProntuarioChatBot.Web
+    dotnet run --project ProntuarioChatBot.Web --launch-profile PostgreSQL
 #>
 param(
     [ValidateSet('setup', 'start', 'stop', 'status', 'reset')]
@@ -34,7 +34,7 @@ $PgBin    = Join-Path $PgHome 'bin'
 $PgData   = Join-Path $Root 'pgdata'
 $PgLog    = Join-Path $Root 'postgres.log'
 $Database = 'prontuario_chatbot'
-$Projects = @('src\ProntuarioChatBot.Web', 'src\ProntuarioChatBot.Api') # compartilham o mesmo UserSecretsId
+$Projects = @('ProntuarioChatBot.Web', 'ProntuarioChatBot.Api') # compartilham o mesmo UserSecretsId
 
 function Invoke-Pg([string]$Exe, [string[]]$Arguments) {
     & (Join-Path $PgBin "$Exe.exe") @Arguments
@@ -122,12 +122,12 @@ function Invoke-Setup {
         Write-Host 'Conta de teste criada no primeiro "dotnet run":' -ForegroundColor Green
         Write-Host '  e-mail: admin@local.test'
         Write-Host "  senha:  $adminPassword"
-        Write-Host '  (guardada nos user secrets; para ver de novo: dotnet user-secrets list --project src\ProntuarioChatBot.Web)'
+        Write-Host '  (guardada nos user secrets; para ver de novo: dotnet user-secrets list --project ProntuarioChatBot.Web)'
     }
 
     Write-Host ''
     Write-Host 'Pronto. Para abrir o sistema:' -ForegroundColor Green
-    Write-Host '  dotnet run --project src\ProntuarioChatBot.Web'
+    Write-Host '  dotnet run --project ProntuarioChatBot.Web --launch-profile PostgreSQL'
     Write-Host '  e acesse http://localhost:63793'
 }
 

@@ -1,13 +1,5 @@
 {
   "profiles": {
-    "ProntuarioChatBot.Web": {
-      "commandName": "Project",
-      "launchBrowser": true,
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
-      },
-      "applicationUrl": "https://localhost:63792;http://localhost:63793"
-    },
     "Local": {
       "commandName": "Project",
       "launchBrowser": true,
@@ -21,6 +13,14 @@
         "Seed__ProfessionalPassword": "Local1234"
       },
       "applicationUrl": "http://localhost:63793"
+    },
+    "PostgreSQL": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:63792;http://localhost:63793"
     },
     "IIS Express": {
       "commandName": "IISExpress",

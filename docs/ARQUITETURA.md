@@ -10,13 +10,12 @@
 O repositório não está vazio. Há um sistema de aproximadamente 17 mil linhas, organizado em Clean Architecture:
 
 ```
-src/
-  ProntuarioChatBot.Domain          entidades com comportamento, regras puras
-  ProntuarioChatBot.Application     casos de uso (services), DTOs, portas, agente de IA, portão do WhatsApp
-  ProntuarioChatBot.Infrastructure  EF Core/Npgsql, repositórios, Ollama, Evolution, SMTP, Data Protection
-  ProntuarioChatBot.Web             ASP.NET Core MVC (Razor) — interface da profissional
-  ProntuarioChatBot.Api             REST /api/v1 + webhook da Evolution
-tests/ProntuarioChatBot.Tests       integração (SQLite), unidade, testes de arquitetura
+ProntuarioChatBot.Domain          entidades com comportamento, regras puras
+ProntuarioChatBot.Application     casos de uso (services), DTOs, portas, agente de IA, portão do WhatsApp
+ProntuarioChatBot.Infrastructure  EF Core/Npgsql, repositórios, Ollama, Evolution, SMTP, Data Protection
+ProntuarioChatBot.Web             ASP.NET Core MVC (Razor) — interface da profissional
+ProntuarioChatBot.Api             REST /api/v1 + webhook da Evolution
+ProntuarioChatBot.Tests           integração (SQLite), unidade, testes de arquitetura
 ```
 
 ### 1.1 Aderência à especificação
@@ -351,7 +350,7 @@ Cada fase termina com build e testes verdes e é entregue em um PR revisável.
 
 | Fase | Entrega | Principais arquivos |
 |---|---|---|
-| **0. Base técnica** | .NET 10; testes de integração em PostgreSQL (Testcontainers); GitHub Actions apenas com build + test | `*.csproj`, `global.json`, `tests/…`, `.github/workflows/ci.yml` |
+| **0. Base técnica** | .NET 10; testes de integração em PostgreSQL (Testcontainers); GitHub Actions apenas com build + test | `*.csproj`, `global.json`, `ProntuarioChatBot.Tests/…`, `.github/workflows/ci.yml` |
 | **1. Pacientes completos** | Novos campos da ficha no cadastro; busca por nome/telefone/cidade (trigram); listagem com última anamnese e último atendimento | `Domain/Entities`, `PatientService`, `PatientRepository`, `Views/Patients/*`, migration |
 | **2. Anamnese tipada** | Entidade, regras, formulário em seções com condicionais (mobile-first), rascunho → finalizar, histórico, revisões, migração dos dados EAV (se houver) | `Domain/Anamnesis*`, `AnamnesisService`, `AnamnesisController`, `Views/Anamnesis/*`, `wwwroot/js/anamnesis.js` |
 | **3. Termo + link do paciente** | `ConsentTerms` versionados; aceite; convite com token; formulário público; envio por WhatsApp | `ConsentService`, `AnamnesisInviteService`, `PatientFormController`, `Views/PatientForm/*` |
