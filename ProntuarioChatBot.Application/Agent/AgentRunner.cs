@@ -20,7 +20,8 @@ public sealed class AgentRunner(
 {
     public async Task<AgentTurn> RunAsync(
         Guid userId, Guid sessionId, AgentChannel channel,
-        IReadOnlyList<(MessageRole Role, string Content)> history, string? extraContext, CancellationToken ct)
+        IReadOnlyList<(MessageRole Role, string Content)> history, string? extraContext, CancellationToken ct,
+        IReadOnlyCollection<string>? onlyTools = null)
     {
         var o = await settings.GetOllamaAsync(ct);
 
@@ -30,9 +31,10 @@ public sealed class AgentRunner(
         if (!string.IsNullOrWhiteSpace(extraContext)) system += "\n" + extraContext;
 
         var messages = new List<JsonObject> { Message("system", system) };
-        messages.AddRange(history.Select(m => Message(m.Role == MessageRole.Assistant ? "assistant" : "user", m.Content)));
+        // Avisos de falha ficam na conversa, mas não vão ao modelo: ele os tomaria por respostas suas e os repetiria.
+        messages.AddRange(history.Where(m => m.Role != MessageRole.Assistant || m.Content != o.ErrorReply).Select(m => Message(m.Role == MessageRole.Assistant ? "assistant" : "user", m.Content)));
 
-        var definitions = tools.Definitions();
+        var definitions = tools.Definitions(onlyTools);
         var context = new ToolContext(userId, sessionId);
 
         for (var i = 0; i < Math.Max(1, o.MaxToolIterations); i++)

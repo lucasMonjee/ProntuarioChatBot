@@ -77,7 +77,8 @@ public sealed class ToolExecutor(
 
     private readonly Dictionary<string, IAgentTool> _tools = tools.ToDictionary(t => t.Name, StringComparer.Ordinal);
 
-    public IReadOnlyList<JsonObject> Definitions() => _tools.Values.Select(t => new JsonObject
+    /// <param name="only">Se informado, oferece ao modelo apenas estas ferramentas.</param>
+    public IReadOnlyList<JsonObject> Definitions(IReadOnlyCollection<string>? only = null) => _tools.Values.Where(t => only is null || only.Contains(t.Name)).Select(t => new JsonObject
     {
         ["type"] = "function",
         ["function"] = new JsonObject

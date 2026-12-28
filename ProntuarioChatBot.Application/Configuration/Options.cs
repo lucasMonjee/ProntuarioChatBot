@@ -51,6 +51,8 @@ public sealed class OllamaOptions
     public string Model { get; set; } = "llama3.1";
     public int TimeoutSeconds { get; set; } = 120;
     public double Temperature { get; set; } = 0.2;
+    /// <summary>Tamanho do contexto (num_ctx), em tokens. O padrão do Ollama é pequeno e corta o prontuário sem avisar.</summary>
+    public int ContextLength { get; set; } = 8192;
     /// <summary>Limite de rodadas modelo -> ferramenta -> modelo por mensagem.</summary>
     public int MaxToolIterations { get; set; } = 5;
     /// <summary>Quantas mensagens recentes da sessão entram no contexto.</summary>
