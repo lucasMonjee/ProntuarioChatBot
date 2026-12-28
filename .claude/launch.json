@@ -2,6 +2,12 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "web",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "src/ProntuarioChatBot.Web", "--urls", "http://localhost:63793"],
+      "port": 63793
+    },
+    {
       "name": "web-local",
       "runtimeExecutable": "dotnet",
       "runtimeArgs": ["run", "--project", "src/ProntuarioChatBot.Web", "--launch-profile", "Local"],

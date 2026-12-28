@@ -49,7 +49,7 @@ public sealed class AccountController(AuthService auth, ILogger<AccountControlle
         return View(model);
     }
 
-    [HttpPost, Authorize]
+    [HttpPost] // a classe é [AllowAnonymous]: sair sem sessão é inofensivo
     public async Task<IActionResult> Logout()
     {
         await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
