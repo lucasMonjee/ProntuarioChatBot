@@ -104,6 +104,8 @@ maior parte pode ser alterada em **Configurações** (valores do banco sobrepõe
 | `Smtp:*` | e-mails de redefinição de senha |
 | `Admin:ApiKey` | chave do módulo `/api/admin` |
 
+Para ligar o WhatsApp e a IA no servidor, siga [docs/WHATSAPP.md](docs/WHATSAPP.md).
+
 ### Rodar localmente (Windows, sem Docker nem administrador)
 
 ```powershell

@@ -1,0 +1,75 @@
+# Acrescenta o WhatsApp (Evolution API) e a IA local (Ollama) ao docker-compose.yml.
+# Ative no .env: COMPOSE_FILE=docker-compose.yml:docker-compose.whatsapp.yml
+# Passo a passo: docs/WHATSAPP.md
+x-whatsapp-env: &whatsapp-env
+  Webhook__InstanceName: ${EVOLUTION_INSTANCE:-prontuario}
+  Evolution__BaseUrl: http://evolution:8080
+  Evolution__ApiKey: ${EVOLUTION_API_KEY:?defina no .env}
+  Evolution__InstanceName: ${EVOLUTION_INSTANCE:-prontuario}
+  Ollama__BaseUrl: http://ollama:11434
+  Ollama__Model: ${OLLAMA_MODEL:-llama3.1}
+  Ollama__TimeoutSeconds: "300"
+
+services:
+  web:
+    environment: *whatsapp-env
+
+  api:
+    environment: *whatsapp-env
+
+  # Banco próprio: a Evolution não tem acesso ao banco dos prontuários.
+  evolution-db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: evolution
+      POSTGRES_USER: evolution
+      POSTGRES_PASSWORD: ${EVOLUTION_DB_PASSWORD:?defina no .env}
+    volumes:
+      - evolution_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U evolution -d evolution"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  evolution:
+    image: evoapicloud/evolution-api:v2.3.8
+    restart: unless-stopped
+    depends_on:
+      evolution-db: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:8081:8080" # só no próprio servidor; acesse por túnel SSH, nunca abra para a internet
+    environment:
+      SERVER_URL: http://localhost:8081
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:?defina no .env}
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://evolution:${EVOLUTION_DB_PASSWORD}@evolution-db:5432/evolution?schema=public
+      DATABASE_SAVE_DATA_INSTANCE: "true"
+      # Necessário para reenviar uma mensagem quando o celular não consegue decifrá-la.
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "true"
+      DATABASE_SAVE_MESSAGE_UPDATE: "false"
+      DATABASE_SAVE_DATA_CONTACTS: "false"
+      DATABASE_SAVE_DATA_CHATS: "false"
+      DATABASE_SAVE_DATA_LABELS: "false"
+      DATABASE_SAVE_DATA_HISTORIC: "false"
+      CACHE_REDIS_ENABLED: "false"
+      CACHE_LOCAL_ENABLED: "true"
+      TELEMETRY_ENABLED: "false"
+      # A Api só responde ao webhook quando a IA termina. Com o padrão (30 s), a Evolution
+      # desligaria antes e a resposta seria perdida.
+      WEBHOOK_REQUEST_TIMEOUT_MS: "1800000"
+    volumes:
+      - evolution_instances:/evolution/instances
+
+  ollama:
+    image: ollama/ollama:0.40.26
+    restart: unless-stopped
+    volumes:
+      - ollama_models:/root/.ollama
+    # sem "ports": o Ollama não tem senha, só a rede do Docker o acessa
+
+volumes:
+  evolution_db:
+  evolution_instances:
+  ollama_models:
