@@ -14,7 +14,7 @@ public sealed class DataSeeder(
     public async Task SeedAsync(CancellationToken ct)
     {
         // Formulário de anamnese de exemplo na primeira subida (nunca recria se o admin já tem formulários).
-        if (!await forms.AnyFormAsync(ct)) await anamnesis.CreateSampleAsync(null, ct);
+        if (!await forms.AnyFormAsync(ct)) await anamnesis.CreateStandardAsync(null, ct);
 
         var o = options.Value;
         var now = time.GetUtcNow().UtcDateTime;

@@ -72,7 +72,7 @@ public sealed class ToolExecutor(
     SensitiveOperationConfirmationService confirmations,
     ILogger<ToolExecutor> log)
 {
-    private const int MaxResultLength = 8000;
+    private const int MaxResultLength = 12000;
     private const string Denied = "Acesso negado ou paciente não encontrado. Informe ao usuário que não é possível acessar.";
 
     private readonly Dictionary<string, IAgentTool> _tools = tools.ToDictionary(t => t.Name, StringComparer.Ordinal);

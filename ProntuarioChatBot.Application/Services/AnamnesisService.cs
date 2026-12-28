@@ -40,53 +40,17 @@ public sealed class AnamnesisService(
         return OpResult<AnamnesisForm>.Ok(form);
     }
 
-    /// <summary>Cria o modelo de exemplo de anamnese (apenas se ainda não existir formulário com este nome).</summary>
-    public async Task<OpResult<AnamnesisForm>> CreateSampleAsync(Guid? userId, CancellationToken ct = default)
+    /// <summary>Cria a ficha padrão da clínica (se ainda não existir um formulário com este nome).</summary>
+    public async Task<OpResult<AnamnesisForm>> CreateStandardAsync(Guid? userId, CancellationToken ct = default)
     {
-        const string name = "Anamnese inicial (modelo de exemplo)";
-        if (await repo.FormNameInUseAsync(name, null, ct))
-            return OpResult<AnamnesisForm>.Fail("O modelo de exemplo já foi criado.");
+        if (await repo.FormNameInUseAsync(AnamnesisTemplates.IntegrativeTherapiesName, null, ct))
+            return OpResult<AnamnesisForm>.Fail("A ficha padrão já foi criada.");
 
-        var now = time.GetUtcNow().UtcDateTime;
-        var form = new AnamnesisForm
-        {
-            Name = name, IsActive = true, CreatedAt = now, UpdatedAt = now,
-            Description = "Modelo inicial para adaptar: personalize categorias e perguntas conforme a sua prática.",
-        };
-        var order = 0;
-        AnamnesisCategory Cat(string n, string? d) { var c = new AnamnesisCategory { Name = n, Description = d, Order = ++order }; form.Categories.Add(c); return c; }
-        void Q(AnamnesisCategory c, string text, QuestionType type = QuestionType.ShortText, bool required = false, string? options = null) =>
-            c.Questions.Add(new AnamnesisQuestion { Text = text, Type = type, IsRequired = required, Options = options, Order = c.Questions.Count + 1 });
-
-        var c1 = Cat("Queixa principal", "Motivo da procura e expectativas.");
-        Q(c1, "Qual é o motivo da consulta?", QuestionType.LongText, true);
-        Q(c1, "Há quanto tempo isso acontece?");
-        Q(c1, "O que espera alcançar com o acompanhamento?", QuestionType.LongText);
-
-        var c2 = Cat("Histórico de saúde", "Condições, tratamentos e medicamentos.");
-        Q(c2, "Possui alguma condição de saúde diagnosticada?", QuestionType.YesNo);
-        Q(c2, "Se sim, qual(is)?", QuestionType.LongText);
-        Q(c2, "Faz uso de medicamentos? Quais?", QuestionType.LongText);
-        Q(c2, "Possui alergias?", QuestionType.LongText);
-        Q(c2, "Já realizou acompanhamento semelhante antes?", QuestionType.YesNo);
-
-        var c3 = Cat("Hábitos e rotina", null);
-        Q(c3, "Como avalia a qualidade do seu sono?", QuestionType.SingleChoice, options: "Muito boa\nBoa\nRegular\nRuim");
-        Q(c3, "Pratica atividade física?", QuestionType.SingleChoice, options: "Não pratico\n1 a 2 vezes por semana\n3 ou mais vezes por semana");
-        Q(c3, "Hábitos que se aplicam a você", QuestionType.MultipleChoice, options: "Tabagismo\nConsumo de álcool\nAlimentação irregular\nUso prolongado de telas");
-
-        var c4 = Cat("Histórico familiar e social", null);
-        Q(c4, "Com quem mora?");
-        Q(c4, "Há histórico familiar relevante?", QuestionType.LongText);
-        Q(c4, "Ocupação atual");
-
-        var c5 = Cat("Observações finais", null);
-        Q(c5, "Informações adicionais que considere importantes", QuestionType.LongText);
-
+        var form = AnamnesisTemplates.IntegrativeTherapies(time.GetUtcNow().UtcDateTime);
         repo.AddForm(form);
         await uow.SaveChangesAsync(ct);
         if (userId is not null)
-            await activity.LogAsync(userId, "anamnesis-form-created", "AnamnesisForm", form.Id, "Criou o formulário de anamnese de exemplo", ct);
+            await activity.LogAsync(userId, "anamnesis-form-created", "AnamnesisForm", form.Id, "Criou a ficha de anamnese padrão", ct);
         return OpResult<AnamnesisForm>.Ok(form);
     }
 
@@ -113,6 +77,7 @@ public sealed class AnamnesisService(
         }
         cat.Name = name;
         cat.Description = string.IsNullOrWhiteSpace(input.Description) ? null : input.Description.Trim();
+        cat.StaffOnly = input.StaffOnly;
         form.UpdatedAt = time.GetUtcNow().UtcDateTime;
         await uow.SaveChangesAsync(ct);
         await activity.LogAsync(userId, "anamnesis-form-updated", "AnamnesisForm", formId, "Alterou as categorias de um formulário de anamnese", ct);
@@ -156,7 +121,9 @@ public sealed class AnamnesisService(
         if (!Enum.IsDefined(input.Type)) result.Add(nameof(QuestionInput.Type), "Tipo inválido.");
         var options = AnamnesisRules.SplitOptions(input.Options);
         if (AnamnesisRules.UsesOptions(input.Type) && options.Count < 2)
-            result.Add(nameof(QuestionInput.Options), "Informe ao menos duas opções, uma por linha.");
+            result.Add(nameof(QuestionInput.Options), input.Type == QuestionType.Table
+                ? "Informe as colunas na 1ª linha (separadas por |) e ao menos uma linha da tabela."
+                : "Informe ao menos duas opções, uma por linha.");
         if (!result.Succeeded) return result;
 
         AnamnesisQuestion q;
@@ -337,6 +304,7 @@ public sealed class AnamnesisService(
 
     internal static (string Value, string? Error) Normalize(AnamnesisQuestion q, IReadOnlyList<string> raw)
     {
+        if (q.Type == QuestionType.Table) return NormalizeTable(q, raw);
         var values = raw.Select(v => v?.Trim() ?? "").Where(v => v.Length > 0).ToList();
         if (values.Count == 0) return ("", null);
         switch (q.Type)
@@ -374,12 +342,32 @@ public sealed class AnamnesisService(
                 return decimal.TryParse(s, NumberStyles.Number, CultureInfo.InvariantCulture, out var n)
                     ? (n.ToString(CultureInfo.InvariantCulture), null) : ("", "informe um número válido.");
             }
+            case QuestionType.Scale:
+                return int.TryParse(values[0], NumberStyles.None, CultureInfo.InvariantCulture, out var level) && level <= 10
+                    ? (level.ToString(CultureInfo.InvariantCulture), null) : ("", "escolha um número de 0 a 10.");
             case QuestionType.Date:
                 return DateOnly.TryParseExact(values[0], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)
                     ? (d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), null) : ("", "informe uma data válida.");
             default:
                 return ("", "tipo de pergunta inválido.");
         }
+    }
+
+    /// <summary>As células vêm todas (inclusive as vazias), linha a linha, na ordem da tabela.</summary>
+    private static (string Value, string? Error) NormalizeTable(AnamnesisQuestion q, IReadOnlyList<string> raw)
+    {
+        if (raw.All(string.IsNullOrWhiteSpace)) return ("", null);
+        var table = AnamnesisTable.Parse(q.Options);
+        if (raw.Count != table.CellCount) return ("", "preencha a tabela pela tela da ficha.");
+        for (var i = 0; i < raw.Count; i++)
+        {
+            var cell = raw[i]?.Trim() ?? "";
+            if (cell.Length > AnamnesisTable.MaxCell) return ("", $"máximo de {AnamnesisTable.MaxCell} caracteres em cada campo.");
+            if (cell.Length > 0 && AnamnesisTable.IsYesNo(table.Columns[i % table.Columns.Count]) && cell is not ("Sim" or "Não"))
+                return ("", "escolha Sim ou Não.");
+        }
+        var value = AnamnesisRules.Join(table.Pack(raw));
+        return value.Length > 4000 ? ("", "textos longos demais; resuma um pouco.") : (value, null);
     }
 
     /// <summary>Texto legível da resposta (datas em dd/MM/yyyy; múltiplas escolhas separadas por vírgula).</summary>
@@ -390,6 +378,7 @@ public sealed class AnamnesisService(
         {
             QuestionType.Date when DateOnly.TryParseExact(values[0], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) => d.ToString("dd/MM/yyyy"),
             QuestionType.Number when decimal.TryParse(values[0], NumberStyles.Number, CultureInfo.InvariantCulture, out var n) => n.ToString("0.##", new CultureInfo("pt-BR")),
+            QuestionType.Table => AnamnesisTable.Parse(q.Options).Display(values),
             QuestionType.MultipleChoice => string.Join(", ", values),
             _ => values[0],
         };

@@ -3,7 +3,7 @@ namespace ProntuarioChatBot.Application.Services;
 public sealed class AppointmentService(
     IAppointmentRepository appointments, IPatientRepository patients, IUnitOfWork uow, TimeProvider time, IActivityLogger activity)
 {
-    private sealed record Normalized(Guid PatientId, DateTime ScheduledAt, string Description, string? Notes, string? Evolution);
+    private sealed record Normalized(Guid PatientId, DateTime ScheduledAt, string Description, string? Notes, string? Evolution, SessionRecord Session);
 
     public Task<PagedResult<AppointmentListItem>> SearchAsync(AppointmentQuery q, CancellationToken ct = default) =>
         appointments.SearchAsync(q, ct);
@@ -21,7 +21,7 @@ public sealed class AppointmentService(
 
         var now = time.GetUtcNow().UtcDateTime;
         var appointment = new Appointment { ProfessionalUserId = professionalId, CreatedAt = now };
-        appointment.Update(data!.PatientId, data.ScheduledAt, input.Status, data.Description, data.Notes, data.Evolution, now);
+        appointment.Update(data!.PatientId, data.ScheduledAt, input.Status, data.Description, data.Notes, data.Evolution, data.Session, now);
         appointments.Add(appointment);
         await uow.SaveChangesAsync(ct);
         await activity.LogAsync(professionalId, "appointment-created", "Appointment", appointment.Id, "Registrou um atendimento", ct);
@@ -36,7 +36,7 @@ public sealed class AppointmentService(
         var (check, data) = await NormalizeAsync(input, appointment.PatientId, ct);
         if (!check.Succeeded) return OpResult<Appointment>.From(check);
 
-        appointment.Update(data!.PatientId, data.ScheduledAt, input.Status, data.Description, data.Notes, data.Evolution,
+        appointment.Update(data!.PatientId, data.ScheduledAt, input.Status, data.Description, data.Notes, data.Evolution, data.Session,
             time.GetUtcNow().UtcDateTime);
         await uow.SaveChangesAsync(ct);
         await activity.LogAsync(userId, "appointment-updated", "Appointment", id, "Atualizou um atendimento", ct);
@@ -74,11 +74,14 @@ public sealed class AppointmentService(
 
         var description = input.Description?.Trim();
         if (string.IsNullOrWhiteSpace(description)) result.Add(nameof(AppointmentInput.Description), "Descreva o atendimento.");
+        if (input.DiscomfortBefore is < 0 or > 10) result.Add(nameof(AppointmentInput.DiscomfortBefore), "Use de 0 a 10.");
+        if (input.DiscomfortAfter is < 0 or > 10) result.Add(nameof(AppointmentInput.DiscomfortAfter), "Use de 0 a 10.");
         if (!Enum.IsDefined(input.Status)) result.Add(nameof(AppointmentInput.Status), "Situação inválida.");
         if (!result.Succeeded) return (result, null);
 
         return (result, new Normalized(input.PatientId!.Value, input.ScheduledAt!.Value, description!,
-            Clean(input.ProfessionalNotes), Clean(input.Evolution)));
+            Clean(input.ProfessionalNotes), Clean(input.Evolution),
+            new SessionRecord(Clean(input.Therapy), input.DiscomfortBefore, input.DiscomfortAfter, Clean(input.Complaints), Clean(input.Technique))));
     }
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();

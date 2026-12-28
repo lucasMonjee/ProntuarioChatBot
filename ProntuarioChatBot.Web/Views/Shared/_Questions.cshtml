@@ -3,7 +3,7 @@
 @foreach (var cat in Model)
 {
     <fieldset class="form-section">
-        <legend>@cat.Category.Name</legend>
+        <legend>@cat.Category.Name @if (cat.Category.StaffOnly) { <badge tone="neutral">Só a equipe vê</badge> }</legend>
         @if (!string.IsNullOrWhiteSpace(cat.Category.Description)) { <p class="muted">@cat.Category.Description</p> }
         @foreach (var qv in cat.Questions)
         {
@@ -38,6 +38,44 @@
                             @foreach (var o in qv.OptionList)
                             {
                                 <label class="choice"><input type="checkbox" name="@name" value="@o" checked="@qv.Values.Contains(o)" />@o</label>
+                            }
+                        </div>
+                        break;
+                    case QuestionType.Scale:
+                        <div class="choices scale" id="@name" role="radiogroup" aria-label="@q.Text">
+                            @for (var n = 0; n <= 10; n++)
+                            {
+                                <label class="choice"><input type="radio" name="@name" value="@n" checked="@(value == n.ToString())" />@n</label>
+                            }
+                        </div>
+                        break;
+                    case QuestionType.Table:
+                        var table = AnamnesisTable.Parse(q.Options);
+                        <div class="grid-question" id="@name">
+                            @foreach (var row in table.Rows)
+                            {
+                                <fieldset class="grid-row">
+                                    <legend>@row</legend>
+                                    @for (var c = 0; c < table.Columns.Count; c++)
+                                    {
+                                        var column = table.Columns[c];
+                                        var cell = table.Cell(qv.Values, row, c);
+                                        <label><span>@column</span>
+                                            @if (AnamnesisTable.IsYesNo(column))
+                                            {
+                                                <select name="@name" class="input">
+                                                    <option value="">—</option>
+                                                    <option value="Sim" selected="@(cell == "Sim")">Sim</option>
+                                                    <option value="Não" selected="@(cell == "Não")">Não</option>
+                                                </select>
+                                            }
+                                            else
+                                            {
+                                                <input name="@name" class="input" value="@cell" maxlength="@AnamnesisTable.MaxCell" autocomplete="off" />
+                                            }
+                                        </label>
+                                    }
+                                </fieldset>
                             }
                         </div>
                         break;

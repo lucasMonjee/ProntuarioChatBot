@@ -10,6 +10,7 @@
         <div class="form-grid">
             <form-field asp-for="Input.Name" label="Nome da categoria" class="span-2" placeholder="Ex.: Histórico de saúde" />
             <form-field asp-for="Input.Description" type="textarea" rows="3" label="Descrição" class="span-2" />
+            <form-field asp-for="Input.StaffOnly" type="checkbox" label="Só a equipe preenche (não aparece no link enviado ao paciente)" class="span-2" />
         </div>
         <div class="form-actions">
             <a class="btn btn-ghost" asp-action="Design" asp-route-id="@Model.FormId">Cancelar</a>

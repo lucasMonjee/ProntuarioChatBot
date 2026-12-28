@@ -46,7 +46,11 @@ public sealed class AppointmentRepository(AppDbContext db) : IAppointmentReposit
                          join p in db.Patients on a.PatientId equals p.Id
                          join u in db.Users on a.ProfessionalUserId equals u.Id
                          select new { a, Patient = p.FullName, Professional = u.Name }).FirstOrDefaultAsync(ct);
-        return row is null ? null : new AppointmentDetails(row.a, row.Patient, row.Professional);
+        if (row is null) return null;
+        int? number = row.a.Status != AppointmentStatus.Completed ? null
+            : await db.Appointments.CountAsync(a => a.PatientId == row.a.PatientId && a.Status == AppointmentStatus.Completed
+                && a.ScheduledAt <= row.a.ScheduledAt, ct);
+        return new AppointmentDetails(row.a, row.Patient, row.Professional, number);
     }
 
     public Task<Appointment?> FindForUpdateAsync(Guid id, CancellationToken ct) =>

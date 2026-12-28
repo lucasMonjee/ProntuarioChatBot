@@ -133,6 +133,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.ScheduledAt).HasColumnType("timestamp without time zone");
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
             e.Property(x => x.Description).HasMaxLength(2000).IsRequired();
+            e.Property(x => x.Therapy).HasMaxLength(200);
+            e.Property(x => x.Complaints).HasMaxLength(4000);
+            e.Property(x => x.Technique).HasMaxLength(4000);
             e.HasIndex(x => x.ScheduledAt);
             e.HasIndex(x => new { x.PatientId, x.ScheduledAt });
             e.HasOne<Patient>().WithMany().HasForeignKey(x => x.PatientId).OnDelete(DeleteBehavior.Restrict);

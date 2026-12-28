@@ -136,7 +136,7 @@ public partial class AnamnesisInviteTests : IClassFixture<MvcFactory>
         var path = await CreateLinkAsync(s);
 
         var noConsent = await (await SubmitAsync(path, Answers(s, "Texto digitado", consent: false))).Content.ReadAsStringAsync();
-        Assert.Contains("preciso aceitar o uso dos dados", noConsent);
+        Assert.Contains("preciso aceitar o termo", noConsent);
         Assert.Contains("Texto digitado", noConsent);
 
         var noRequired = await (await SubmitAsync(path, Answers(s, ""))).Content.ReadAsStringAsync();

@@ -20,7 +20,7 @@
 {
     <div class="card designer-cat">
         <div class="card-head">
-            <div><h2>@cat.Name</h2>@if (!string.IsNullOrWhiteSpace(cat.Description)) { <span class="muted">@cat.Description</span> }</div>
+            <div><h2>@cat.Name @if (cat.StaffOnly) { <badge tone="neutral">Só a equipe</badge> }</h2>@if (!string.IsNullOrWhiteSpace(cat.Description)) { <span class="muted">@cat.Description</span> }</div>
             <div class="row-actions">
                 <form asp-action="CategoryMove" asp-route-id="@cat.Id" method="post"><input type="hidden" name="direction" value="-1" /><button class="btn btn-ghost btn-sm" title="Mover para cima"><icon name="arrow-up" /></button></form>
                 <form asp-action="CategoryMove" asp-route-id="@cat.Id" method="post"><input type="hidden" name="direction" value="1" /><button class="btn btn-ghost btn-sm" title="Mover para baixo"><icon name="arrow-down" /></button></form>

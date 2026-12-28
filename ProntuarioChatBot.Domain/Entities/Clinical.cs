@@ -1,5 +1,9 @@
 namespace ProntuarioChatBot.Domain;
 
+/// <summary>Registro da sessão: terapia, incômodo do paciente (0 a 10) antes e depois, queixas e técnica.</summary>
+public sealed record SessionRecord(
+    string? Therapy, int? DiscomfortBefore, int? DiscomfortAfter, string? Complaints, string? Technique);
+
 public class Appointment
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -12,11 +16,18 @@ public class Appointment
     public string Description { get; set; } = "";
     public string? ProfessionalNotes { get; set; }
     public string? Evolution { get; set; }
+
+    // Registro da sessão (ficha da clínica)
+    public string? Therapy { get; set; }
+    public int? DiscomfortBefore { get; set; }
+    public int? DiscomfortAfter { get; set; }
+    public string? Complaints { get; set; }
+    public string? Technique { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 
     public void Update(Guid patientId, DateTime scheduledAt, AppointmentStatus status, string description,
-        string? professionalNotes, string? evolution, DateTime now)
+        string? professionalNotes, string? evolution, SessionRecord session, DateTime now)
     {
         PatientId = patientId;
         ScheduledAt = DateTime.SpecifyKind(scheduledAt, DateTimeKind.Unspecified);
@@ -24,6 +35,7 @@ public class Appointment
         Description = description;
         ProfessionalNotes = professionalNotes;
         Evolution = evolution;
+        (Therapy, DiscomfortBefore, DiscomfortAfter, Complaints, Technique) = session;
         UpdatedAt = now;
     }
 
@@ -46,7 +58,7 @@ public class ActivityLog
     public DateTime CreatedAt { get; set; }
 }
 
-public enum QuestionType { ShortText = 1, LongText = 2, YesNo = 3, SingleChoice = 4, MultipleChoice = 5, Number = 6, Date = 7 }
+public enum QuestionType { ShortText = 1, LongText = 2, YesNo = 3, SingleChoice = 4, MultipleChoice = 5, Number = 6, Date = 7, Scale = 8, Table = 9 }
 /// <summary><c>Submitted</c>: respondida pelo próprio paciente (link), aguardando a revisão da equipe.</summary>
 public enum FillingStatus { Pending = 1, InProgress = 2, Completed = 3, Submitted = 4 }
 
@@ -69,6 +81,9 @@ public class AnamnesisCategory
     public string Name { get; set; } = "";
     public string? Description { get; set; }
     public int Order { get; set; }
+
+    /// <summary>Seção preenchida só pela equipe: não aparece (nem é aceita) no link do paciente.</summary>
+    public bool StaffOnly { get; set; }
     public List<AnamnesisQuestion> Questions { get; set; } = new();
 }
 
@@ -80,7 +95,7 @@ public class AnamnesisQuestion
     public string? HelpText { get; set; }
     public QuestionType Type { get; set; } = QuestionType.ShortText;
 
-    /// <summary>Opções (uma por linha) para escolha única/múltipla.</summary>
+    /// <summary>Opções (uma por linha) para escolha única/múltipla; em tabelas, ver <see cref="AnamnesisTable"/>.</summary>
     public string? Options { get; set; }
     public bool IsRequired { get; set; }
     public bool IsActive { get; set; } = true;

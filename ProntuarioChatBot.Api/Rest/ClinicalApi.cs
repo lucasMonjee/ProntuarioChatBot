@@ -18,7 +18,8 @@ public sealed record PatientApiDto(
 
 public sealed record AppointmentApiDto(
     Guid Id, Guid PatientId, string PatientName, Guid ProfessionalUserId, string ProfessionalName, DateTime ScheduledAt,
-    AppointmentStatus Status, string Description, string? ProfessionalNotes, string? Evolution, DateTime CreatedAt, DateTime UpdatedAt);
+    AppointmentStatus Status, string Description, string? ProfessionalNotes, string? Evolution, DateTime CreatedAt, DateTime UpdatedAt,
+    string? Therapy, int? DiscomfortBefore, int? DiscomfortAfter, string? Complaints, string? Technique, int? SessionNumber);
 
 public sealed record StatusRequest(PatientStatus Status);
 public sealed record AppointmentStatusRequest(AppointmentStatus Status);
@@ -111,7 +112,9 @@ public sealed class AppointmentsApiController(AppointmentService appointments) :
     private static AppointmentApiDto Map(AppointmentDetails d) =>
         new(d.Appointment.Id, d.Appointment.PatientId, d.PatientName, d.Appointment.ProfessionalUserId, d.ProfessionalName,
             d.Appointment.ScheduledAt, d.Appointment.Status, d.Appointment.Description, d.Appointment.ProfessionalNotes,
-            d.Appointment.Evolution, d.Appointment.CreatedAt, d.Appointment.UpdatedAt);
+            d.Appointment.Evolution, d.Appointment.CreatedAt, d.Appointment.UpdatedAt,
+            d.Appointment.Therapy, d.Appointment.DiscomfortBefore, d.Appointment.DiscomfortAfter, d.Appointment.Complaints,
+            d.Appointment.Technique, d.SessionNumber);
 }
 
 public sealed record AnswersRequest(Dictionary<Guid, List<string>>? Answers, bool Complete);
