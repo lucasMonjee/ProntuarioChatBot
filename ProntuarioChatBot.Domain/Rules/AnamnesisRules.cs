@@ -18,12 +18,13 @@ public static class AnamnesisRules
 
     public static string StatusLabel(FillingStatus s) => s switch
     {
-        FillingStatus.Completed => "Concluída", FillingStatus.InProgress => "Em andamento", _ => "Pendente",
+        FillingStatus.Completed => "Concluída", FillingStatus.InProgress => "Em andamento",
+        FillingStatus.Submitted => "Respondida pelo paciente", _ => "Pendente",
     };
 
     public static string StatusTone(FillingStatus s) => s switch
     {
-        FillingStatus.Completed => "success", FillingStatus.InProgress => "warning", _ => "neutral",
+        FillingStatus.Completed => "success", FillingStatus.InProgress => "warning", FillingStatus.Submitted => "info", _ => "neutral",
     };
 
     public static string Join(IEnumerable<string> values) => string.Join("\n", values);

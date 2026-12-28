@@ -10,7 +10,7 @@ public class SmokeTests : IClassFixture<MvcFactory>
 
     public static IEnumerable<object[]> Pages => new[]
     {
-        "/", "/Patients", "/Patients/Create", "/Appointments", "/Appointments/Create", "/Anamnesis", "/Anamnesis/Forms",
+        "/", "/Patients", "/Patients/Create", "/Appointments", "/Appointments/Create", "/Anamnesis", "/Anamnesis/Forms", "/Anamnesis/Invite",
         "/Users", "/Users/Create", "/WhatsApp", "/WhatsApp/Create", "/Knowledge", "/Knowledge/Create", "/Ai",
         "/Settings", "/Settings/Professional", "/Settings/Platform", "/Settings/Ollama", "/Settings/Evolution", "/Settings/Smtp",
     }.Select(p => new object[] { p });

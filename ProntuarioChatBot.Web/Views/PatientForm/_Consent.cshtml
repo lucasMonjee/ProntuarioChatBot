@@ -1,0 +1,14 @@
+@* MODELO de termo: precisa de validação jurídica. Ao mudar o texto, mude AnamnesisInviteService.ConsentVersion. *@
+@model bool
+@using ProntuarioChatBot.Application.Services
+@inject IRuntimeSettings RuntimeSettings
+@{
+    var platform = await RuntimeSettings.GetPlatformAsync();
+}
+<fieldset class="form-section">
+    <legend>Uso dos seus dados</legend>
+    <p>Suas respostas são dados de saúde, protegidos pela Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018). Elas serão usadas por @platform.ClinicName somente para o seu atendimento e ficarão no seu prontuário, com acesso restrito à equipe autorizada.</p>
+    <p>A equipe pode usar no sistema um assistente de inteligência artificial para consultar e resumir o prontuário. Ele não toma decisões sobre o seu atendimento.</p>
+    <p>Você pode pedir acesso, correção ou informações sobre os seus dados falando diretamente com a clínica.</p>
+    <label class="consent"><input type="checkbox" name="consent" value="true" checked="@Model" /><span>Sou a pessoa atendida (ou responsável por ela) e aceito o uso destas respostas como descrito acima.</span></label>
+</fieldset>

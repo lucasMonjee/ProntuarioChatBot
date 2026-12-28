@@ -8,6 +8,7 @@
 }
 @section Actions {
     @if (User.HasPermission(Permission.ConfigureForms)) { <a class="btn btn-ghost" asp-action="Forms"><icon name="settings" />Modelos de anamnese</a> }
+    @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-secondary" asp-action="Invite" asp-route-patientId="@q.PatientId"><icon name="send" />Enviar ficha</a> }
     @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-primary" asp-action="Start" asp-route-patientId="@q.PatientId"><icon name="plus" />Nova anamnese</a> }
 }
 

@@ -10,6 +10,10 @@
     <a class="btn btn-ghost" asp-controller="Patients" asp-action="Details" asp-route-id="@f.PatientId"><icon name="chevron-left" />Paciente</a>
     @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-primary" asp-action="Fill" asp-route-id="@f.Id"><icon name="edit" />Preencher / editar</a> }
 }
+@if (f.Status == FillingStatus.Submitted)
+{
+    <div class="alert alert-info"><icon name="info" /><div>O paciente respondeu esta ficha pelo link. Revise as respostas e use <strong>Preencher / editar</strong> para concluir a anamnese.</div></div>
+}
 <div class="split">
     <div>
         @if (Model.Categories.Count == 0)
@@ -36,7 +40,12 @@
             <dl class="dl">
                 <dt>Situação</dt><dd><badge tone="@AnamnesisRules.StatusTone(f.Status)">@AnamnesisRules.StatusLabel(f.Status)</badge></dd>
                 <dt>Respondidas</dt><dd>@answered de @total</dd>
-                <dt>Iniciada por</dt><dd>@Model.AuthorName</dd>
+                @if (Model.Submission is { } sent)
+                {
+                    <dt>Respondida pelo paciente</dt><dd>@AppTime.Format(sent.SubmittedAt)</dd>
+                    <dt>Uso dos dados</dt><dd>Aceito pelo paciente (termo @sent.ConsentVersion)</dd>
+                }
+                <dt>@(Model.Submission is null ? "Iniciada por" : "Link enviado por")</dt><dd>@Model.AuthorName</dd>
                 <dt>Iniciada em</dt><dd>@AppTime.Format(f.CreatedAt)</dd>
                 <dt>Atualizada em</dt><dd>@AppTime.Format(f.UpdatedAt)</dd>
                 <dt>Concluída em</dt><dd>@AppTime.Format(f.CompletedAt)</dd>

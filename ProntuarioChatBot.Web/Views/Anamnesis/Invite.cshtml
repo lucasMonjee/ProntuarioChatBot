@@ -1,0 +1,101 @@
+@model InviteAnamnesisViewModel
+@{
+    ViewData["Title"] = "Enviar ficha para o paciente";
+    ViewData["Subtitle"] = "Gere um link, copie e envie. A pessoa responde pelo celular, sem senha.";
+}
+@if (Model.PatientId is { } back)
+{
+    @section Actions {
+        <a class="btn btn-ghost" asp-controller="Patients" asp-action="Details" asp-route-id="@back"><icon name="chevron-left" />Paciente</a>
+    }
+}
+@if (Model.Link is not null)
+{
+    <div class="card">
+        <h2>Link pronto</h2>
+        <p>Copie e envie para <strong>@Model.Patients.FirstOrDefault(p => p.Id == Model.PatientId).Name</strong>. Confira o contato antes: o link é só desta pessoa.</p>
+        <div class="copy-row">
+            <input id="invite-link" class="input" value="@Model.Link" readonly aria-label="Link da ficha" />
+            <button type="button" class="btn btn-primary" data-copy="#invite-link"><icon name="clipboard" />Copiar link</button>
+        </div>
+        <p class="muted">Vale por @AnamnesisInviteService.Lifetime.Days dias e para um único envio. Por segurança, ele aparece só agora; se perder, gere outro.</p>
+    </div>
+}
+<div class="card">
+    <h2>@(Model.Link is null ? "Gerar link" : "Gerar outro link")</h2>
+    <partial name="_ValidationSummary" />
+    @if (Model.Forms.Count == 0)
+    {
+        <partial name="_EmptyState" model='("clipboard", "Nenhum formulário ativo", "Crie ou ative um formulário de anamnese para começar.")' />
+        @if (User.HasPermission(Permission.ConfigureForms)) { <p style="text-align:center"><a class="btn btn-primary" asp-action="Forms">Configurar formulários</a></p> }
+    }
+    else
+    {
+        <form method="post" asp-action="Invite" asp-route-patientId="">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="patientId" class="required">Paciente</label>
+                    <select id="patientId" name="patientId" class="input">
+                        <option value="">Selecione…</option>
+                        @foreach (var p in Model.Patients)
+                        {
+                            <option value="@p.Id" selected="@(Model.PatientId == p.Id)">@p.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="formId" class="required">Formulário</label>
+                    <select id="formId" name="formId" class="input">
+                        <option value="">Selecione…</option>
+                        @foreach (var f in Model.Forms)
+                        {
+                            <option value="@f.Id" selected="@(Model.FormId == f.Id || Model.Forms.Count == 1)">@f.Name</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <p class="muted">Um link anterior ainda não respondido, do mesmo formulário, deixa de funcionar.</p>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary"><icon name="send" />Gerar link</button>
+            </div>
+        </form>
+    }
+</div>
+@if (Model.Invites.Count > 0)
+{
+    <div class="card card-flush">
+        <div class="table-wrap"><table class="table">
+            <thead><tr><th>Links gerados</th><th>Situação</th><th>Gerado em</th><th>Vale até</th><th class="actions">Ações</th></tr></thead>
+            <tbody>
+            @foreach (var i in Model.Invites)
+            {
+                var (tone, label) = i.State switch
+                {
+                    InviteState.Open => ("warning", "Aguardando resposta"),
+                    InviteState.Used => ("success", "Respondido"),
+                    InviteState.Revoked => ("neutral", "Cancelado"),
+                    _ => ("neutral", "Vencido"),
+                };
+                <tr>
+                    <td class="cell-title"><span class="cell-main">@i.FormName</span><span class="cell-sub">por @i.CreatedByName</span></td>
+                    <td data-label="Situação"><badge tone="@tone">@label</badge></td>
+                    <td class="nowrap" data-label="Gerado em">@AppTime.Format(i.CreatedAt)</td>
+                    <td class="nowrap" data-label="Vale até">@AppTime.Format(i.ExpiresAt)</td>
+                    <td class="actions">
+                        @if (i.State == InviteState.Open)
+                        {
+                            <form method="post" asp-action="InviteCancel" asp-route-id="@i.Id" data-confirm="A pessoa não conseguirá mais usar este link." data-confirm-title="Cancelar link" data-confirm-ok="Cancelar link">
+                                <input type="hidden" name="patientId" value="@Model.PatientId" />
+                                <button type="submit" class="btn btn-ghost btn-sm">Cancelar</button>
+                            </form>
+                        }
+                        else if (i.FillingId is { } filling)
+                        {
+                            <a class="btn btn-ghost btn-sm" asp-action="Filling" asp-route-id="@filling">Ver respostas</a>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody></table></div>
+    </div>
+}

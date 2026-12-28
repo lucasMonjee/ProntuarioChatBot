@@ -47,7 +47,8 @@ public class ActivityLog
 }
 
 public enum QuestionType { ShortText = 1, LongText = 2, YesNo = 3, SingleChoice = 4, MultipleChoice = 5, Number = 6, Date = 7 }
-public enum FillingStatus { Pending = 1, InProgress = 2, Completed = 3 }
+/// <summary><c>Submitted</c>: respondida pelo próprio paciente (link), aguardando a revisão da equipe.</summary>
+public enum FillingStatus { Pending = 1, InProgress = 2, Completed = 3, Submitted = 4 }
 
 public class AnamnesisForm
 {
@@ -105,6 +106,36 @@ public class AnamnesisFilling
         CompletedAt = complete ? now : null;
         UpdatedAt = now;
     }
+}
+
+/// <summary>
+/// Convite para o paciente responder a anamnese por um link, sem login. O link só serve para ENVIAR respostas uma vez:
+/// o preenchimento (<see cref="AnamnesisFilling"/>) nasce no envio. Só o hash do token é guardado.
+/// </summary>
+public class AnamnesisInvite
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid PatientId { get; set; }
+    public Guid FormId { get; set; }
+    public Guid CreatedByUserId { get; set; }
+    public string TokenHash { get; set; } = "";
+    public DateTime CreatedAt { get; set; }
+    public DateTime ExpiresAt { get; set; }
+    public DateTime? UsedAt { get; set; }
+    public DateTime? RevokedAt { get; set; }
+
+    /// <summary>Preenchimento gerado pelo envio.</summary>
+    public Guid? FillingId { get; set; }
+
+    /// <summary>Versão do termo de uso dos dados aceito no envio (o momento do aceite é <see cref="UsedAt"/>).</summary>
+    public string? ConsentVersion { get; set; }
+
+    public bool IsUsable(DateTime now) => UsedAt is null && RevokedAt is null && ExpiresAt > now;
+
+    public void MarkUsed(Guid fillingId, string consentVersion, DateTime now) =>
+        (FillingId, ConsentVersion, UsedAt) = (fillingId, consentVersion, now);
+
+    public void Revoke(DateTime now) => RevokedAt = now;
 }
 
 public class AnamnesisAnswer

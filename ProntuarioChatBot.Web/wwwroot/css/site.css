@@ -358,3 +358,13 @@ details.inline-edit[open] { width: 100%; flex-basis: 100%; padding: .8rem 0 .2re
 .setting-card:hover { box-shadow: var(--shadow); transform: translateY(-1px); text-decoration: none; }
 .setting-card h2 { margin: .7rem 0 .2rem; font-size: 1.05rem; }
 .setting-card p { margin: 0 0 .6rem; }
+
+/* Ficha pública do paciente e link de envio -------------------------------- */
+.public-head { display: flex; align-items: center; gap: .7rem; padding: 1rem 1.25rem; background: var(--surface); border-bottom: 1px solid var(--border); }
+.public-main { max-width: 720px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+.public-main .input { font-size: 16px; } /* abaixo de 16px o iPhone amplia a tela ao tocar no campo */
+.req-mark { color: var(--danger); }
+.consent { display: flex; gap: .7rem; align-items: flex-start; cursor: pointer; font-weight: 600; }
+.consent input { width: 1.25rem; height: 1.25rem; margin-top: .1rem; flex: none; accent-color: var(--primary); }
+.copy-row { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: .8rem; }
+.copy-row .input { flex: 1 1 260px; }

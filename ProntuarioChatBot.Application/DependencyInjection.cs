@@ -22,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<UserService>();
         services.AddScoped<AppointmentService>();
         services.AddScoped<AnamnesisService>();
+        services.AddScoped<AnamnesisInviteService>();
         services.AddScoped<WhatsAppService>();
         services.AddScoped<KnowledgeService>();
         services.AddScoped<AiChatService>();
