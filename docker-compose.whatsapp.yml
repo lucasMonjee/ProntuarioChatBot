@@ -6,16 +6,19 @@ x-whatsapp-env: &whatsapp-env
   Evolution__BaseUrl: http://evolution:8080
   Evolution__ApiKey: ${EVOLUTION_API_KEY:?defina no .env}
   Evolution__InstanceName: ${EVOLUTION_INSTANCE:-prontuario}
-  Ollama__BaseUrl: http://ollama:11434
+  Ollama__BaseUrl: ${OLLAMA_BASE_URL:-http://ollama:11434}
   Ollama__Model: ${OLLAMA_MODEL:-llama3.1}
   Ollama__TimeoutSeconds: "300"
 
 services:
   web:
     environment: *whatsapp-env
+    extra_hosts: &host-do-servidor
+      - "host.docker.internal:host-gateway" # alcança o túnel do Ollama no servidor
 
   api:
     environment: *whatsapp-env
+    extra_hosts: *host-do-servidor
 
   # Banco próprio: a Evolution não tem acesso ao banco dos prontuários.
   evolution-db:
@@ -46,8 +49,9 @@ services:
       DATABASE_PROVIDER: postgresql
       DATABASE_CONNECTION_URI: postgresql://evolution:${EVOLUTION_DB_PASSWORD}@evolution-db:5432/evolution?schema=public
       DATABASE_SAVE_DATA_INSTANCE: "true"
-      # Necessário para reenviar uma mensagem quando o celular não consegue decifrá-la.
-      DATABASE_SAVE_DATA_NEW_MESSAGE: "true"
+      # Não guarda as conversas do número conectado. Em troca, uma mensagem que o celular não
+      # conseguir decifrar não pode ser reenviada.
+      DATABASE_SAVE_DATA_NEW_MESSAGE: "false"
       DATABASE_SAVE_MESSAGE_UPDATE: "false"
       DATABASE_SAVE_DATA_CONTACTS: "false"
       DATABASE_SAVE_DATA_CHATS: "false"
@@ -62,7 +66,9 @@ services:
     volumes:
       - evolution_instances:/evolution/instances
 
+  # Só sobe com COMPOSE_PROFILES=ollama. Sem ele, a IA fica onde OLLAMA_BASE_URL apontar.
   ollama:
+    profiles: ["ollama"]
     image: ollama/ollama:0.40.26
     restart: unless-stopped
     volumes:

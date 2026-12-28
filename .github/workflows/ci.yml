@@ -93,4 +93,4 @@ jobs:
         run: docker compose -f docker-compose.yml -f docker-compose.whatsapp.yml config --quiet
 
       - name: Script de conexão do WhatsApp
-        run: shellcheck deploy/whatsapp-setup.sh
+        run: shellcheck deploy/*.sh

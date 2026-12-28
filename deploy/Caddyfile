@@ -1,3 +1,8 @@
+# Navegadores não informam o nome do site ao abrir um IP; sem isto o Caddy não acha o certificado.
+{
+	default_sni {$SITE_ADDRESS}
+}
+
 # Com IP puro não existe certificado público confiável: "tls internal" usa um certificado
 # autoassinado (o navegador avisa uma vez). Com um DOMÍNIO, defina SITE_ADDRESS=seudominio.com
 # no .env e APAGUE a linha "tls internal": o Caddy obtém o Let's Encrypt sozinho.

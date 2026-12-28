@@ -27,7 +27,7 @@ services:
       Seed__ProfessionalName: ${SEED_NAME:-Profissional}
       Seed__ProfessionalEmail: ${SEED_EMAIL:?defina no .env}
       Seed__ProfessionalPassword: ${SEED_PASSWORD:?defina no .env}
-      Seed__ProfessionalPhone: ${SEED_PHONE:?defina no .env}
+      Seed__ProfessionalPhone: ${SEED_PHONE:-}
       Database__MigrateOnStartup: "true"
 
   api:
