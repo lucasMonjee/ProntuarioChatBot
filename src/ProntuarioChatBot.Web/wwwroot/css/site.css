@@ -145,7 +145,7 @@ textarea.input { resize: vertical; min-height: 90px; }
 .search-box .input { padding-left: 2.3rem; }
 
 /* tabelas */
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: auto; container: tabela / inline-size; }
 .table { width: 100%; border-collapse: collapse; }
 .table th, .table td { padding: .8rem 1.1rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .table th { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 650; background: #fbfdfd; white-space: nowrap; }
@@ -156,6 +156,33 @@ textarea.input { resize: vertical; min-height: 90px; }
 .sort-link { color: inherit; } .sort-link.active { color: var(--primary-dark); }
 .cell-main { font-weight: 600; display: block; }
 .cell-sub { color: var(--muted); font-size: .84rem; }
+.nowrap { white-space: nowrap; }
+
+/* As tabelas respondem à largura do próprio cartão (não da janela): a barra lateral muda o espaço disponível. */
+@container tabela (max-width: 1280px) { /* largo: só compacta */
+    .table th, .table td { padding: .75rem .6rem; }
+    .table .truncate { max-width: 180px; }
+}
+@container tabela (max-width: 1000px) { /* médio: esconde colunas secundárias */
+    .table .col-extra { display: none; }
+    .table .truncate { max-width: 150px; }
+}
+@container tabela (max-width: 680px) { /* estreito: cada linha vira um cartão com todos os campos */
+    .table, .table thead, .table tbody { display: block; }
+    .table thead tr { display: flex; flex-wrap: wrap; gap: .3rem 1rem; padding: .7rem 1.1rem; background: #fbfdfd; border-bottom: 1px solid var(--border); }
+    .table thead tr:not(:has(.sort-link)) { display: none; }
+    .table thead tr::before { content: "Ordenar por"; color: var(--muted); font-size: .8rem; }
+    .table thead th { display: none; }
+    .table thead th:has(.sort-link) { display: block; padding: 0; border: 0; background: none; text-transform: none; letter-spacing: 0; font-size: .84rem; }
+    .table tbody tr { display: flex; flex-direction: column; padding: .85rem 1.1rem; border-bottom: 1px solid var(--border); }
+    .table tbody tr:last-child { border-bottom: 0; }
+    .table tbody td, .table tbody td.col-extra { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .25rem 0; border: 0; text-align: right; overflow-wrap: anywhere; }
+    .table tbody td::before { content: attr(data-label); color: var(--muted); font-size: .84rem; text-align: left; flex-shrink: 0; overflow-wrap: normal; }
+    .table tbody td.cell-title { display: block; order: -1; text-align: left; font-size: 1.02rem; padding-bottom: .4rem; }
+    .table tbody td.cell-title::before, .table tbody td.actions::before { content: none; }
+    .table tbody td.truncate { max-width: none; white-space: normal; }
+    .table tbody td.actions { justify-content: flex-end; gap: .25rem; padding-top: .5rem; }
+}
 
 /* badges, alertas */
 .badge { display: inline-flex; align-items: center; gap: .3rem; padding: .18rem .65rem; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }

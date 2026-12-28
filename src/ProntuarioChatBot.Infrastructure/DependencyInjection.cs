@@ -30,7 +30,13 @@ public static class DependencyInjection
         services.Configure<EvolutionOptions>(config.GetSection("Evolution"));
 
         // Dados e proteção de dados (chaves persistidas no banco: segredos e cookies sobrevivem a reinícios).
-        services.AddDbContext<AppDbContext>(o => o.UseNpgsql(config.GetConnectionString("Default")));
+        // PostgreSQL é o padrão; Database:Provider=Sqlite serve só para ver o sistema localmente (ver Startup).
+        services.AddDbContext<AppDbContext>(o =>
+        {
+            var connection = config.GetConnectionString("Default");
+            if (string.Equals(config["Database:Provider"], "Sqlite", StringComparison.OrdinalIgnoreCase)) o.UseSqlite(connection);
+            else o.UseNpgsql(connection);
+        });
         services.AddMemoryCache();
         services.AddDataProtection().SetApplicationName("ProntuarioChatBot").PersistKeysToDbContext<AppDbContext>();
 

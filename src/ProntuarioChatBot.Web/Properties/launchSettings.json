@@ -8,6 +8,20 @@
       },
       "applicationUrl": "https://localhost:63792;http://localhost:63793"
     },
+    "Local": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Database__Provider": "Sqlite",
+        "Database__MigrateOnStartup": "true",
+        "ConnectionStrings__Default": "Data Source=prontuario-local.db",
+        "Seed__ProfessionalName": "Profissional Local",
+        "Seed__ProfessionalEmail": "admin@local.test",
+        "Seed__ProfessionalPassword": "Local1234"
+      },
+      "applicationUrl": "http://localhost:63793"
+    },
     "IIS Express": {
       "commandName": "IISExpress",
       "launchBrowser": true,

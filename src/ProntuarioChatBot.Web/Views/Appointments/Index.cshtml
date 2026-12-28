@@ -43,7 +43,7 @@
                 <th><sort-link field="date" sort="@(q.Sort ?? "date")" dir="@(q.Sort is null ? "desc" : q.Dir)">Data e hora</sort-link></th>
                 <th><sort-link field="patient" sort="@q.Sort" dir="@q.Dir">Paciente</sort-link></th>
                 <th>Descrição</th>
-                <th>Profissional</th>
+                <th class="col-extra">Profissional</th>
                 <th><sort-link field="status" sort="@q.Sort" dir="@q.Dir">Situação</sort-link></th>
                 <th class="actions">Ações</th>
             </tr></thead>
@@ -51,11 +51,11 @@
             @foreach (var a in paged.Items)
             {
                 <tr>
-                    <td>@a.ScheduledAt.ToString("dd/MM/yyyy HH:mm")</td>
-                    <td><a class="cell-main" asp-controller="Patients" asp-action="Details" asp-route-id="@a.PatientId">@a.PatientName</a></td>
-                    <td class="truncate">@a.Description</td>
-                    <td>@a.ProfessionalName</td>
-                    <td><badge tone="@(a.Status == AppointmentStatus.Completed ? "success" : a.Status == AppointmentStatus.Scheduled ? "info" : "neutral")">@PatientService.StatusLabel(a.Status)</badge></td>
+                    <td class="nowrap" data-label="Data e hora">@a.ScheduledAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="cell-title"><a class="cell-main" asp-controller="Patients" asp-action="Details" asp-route-id="@a.PatientId">@a.PatientName</a></td>
+                    <td class="truncate" data-label="Descrição">@a.Description</td>
+                    <td class="col-extra" data-label="Profissional">@a.ProfessionalName</td>
+                    <td data-label="Situação"><badge tone="@(a.Status == AppointmentStatus.Completed ? "success" : a.Status == AppointmentStatus.Scheduled ? "info" : "neutral")">@PatientService.StatusLabel(a.Status)</badge></td>
                     <td class="actions">
                         <a class="btn btn-ghost btn-sm" asp-action="Details" asp-route-id="@a.Id" title="Detalhes"><icon name="eye" /></a>
                         <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@a.Id" title="Editar"><icon name="edit" /></a>

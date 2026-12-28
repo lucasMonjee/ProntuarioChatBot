@@ -45,13 +45,13 @@
     {
         <div class="table-wrap"><table class="table">
             <thead><tr>
-                <th>ID</th>
+                <th class="col-extra">ID</th>
                 <th><sort-link field="name" sort="@q.Sort" dir="@q.Dir">Nome completo</sort-link></th>
                 <th><sort-link field="email" sort="@q.Sort" dir="@q.Dir">E-mail</sort-link></th>
-                <th>Telefone</th>
+                <th class="col-extra">Telefone</th>
                 <th><sort-link field="role" sort="@q.Sort" dir="@q.Dir">Perfil</sort-link></th>
-                <th>Cargo</th>
-                <th><sort-link field="created" sort="@q.Sort" dir="@q.Dir">Cadastro</sort-link></th>
+                <th class="col-extra">Cargo</th>
+                <th class="col-extra"><sort-link field="created" sort="@q.Sort" dir="@q.Dir">Cadastro</sort-link></th>
                 <th><sort-link field="status" sort="@q.Sort" dir="@q.Dir">Status</sort-link></th>
                 <th class="actions">Ações</th>
             </tr></thead>
@@ -59,14 +59,14 @@
             @foreach (var u in paged.Items)
             {
                 <tr>
-                    <td><code>@Fmt.ShortId(u.Id)</code></td>
-                    <td><a class="cell-main" asp-action="Details" asp-route-id="@u.Id">@u.Name</a></td>
-                    <td>@u.Email</td>
-                    <td>@Fmt.Phone(u.Phone)</td>
-                    <td><badge tone="@(u.Role == UserRole.Administrator ? "info" : "neutral")">@RolePermissions.RoleLabel(u.Role)</badge></td>
-                    <td>@(u.JobTitle ?? "—")</td>
-                    <td>@AppTime.Format(u.CreatedAt, "dd/MM/yyyy")</td>
-                    <td><badge tone="@(u.IsActive ? "success" : "neutral")">@(u.IsActive ? "Ativo" : "Inativo")</badge></td>
+                    <td class="col-extra" data-label="ID"><code>@Fmt.ShortId(u.Id)</code></td>
+                    <td class="cell-title"><a class="cell-main" asp-action="Details" asp-route-id="@u.Id">@u.Name</a></td>
+                    <td class="truncate" data-label="E-mail" title="@u.Email">@u.Email</td>
+                    <td class="col-extra nowrap" data-label="Telefone">@Fmt.Phone(u.Phone)</td>
+                    <td data-label="Perfil"><badge tone="@(u.Role == UserRole.Administrator ? "info" : "neutral")">@RolePermissions.RoleLabel(u.Role)</badge></td>
+                    <td class="col-extra" data-label="Cargo">@(u.JobTitle ?? "—")</td>
+                    <td class="col-extra nowrap" data-label="Cadastro">@AppTime.Format(u.CreatedAt, "dd/MM/yyyy")</td>
+                    <td data-label="Status"><badge tone="@(u.IsActive ? "success" : "neutral")">@(u.IsActive ? "Ativo" : "Inativo")</badge></td>
                     <td class="actions">
                         <a class="btn btn-ghost btn-sm" asp-action="Details" asp-route-id="@u.Id" title="Detalhes"><icon name="eye" /></a>
                         <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@u.Id" title="Editar"><icon name="edit" /></a>

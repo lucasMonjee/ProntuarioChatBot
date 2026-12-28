@@ -37,7 +37,7 @@
             <thead><tr>
                 <th><sort-link field="title" sort="@q.Sort" dir="@q.Dir">Título</sort-link></th>
                 <th><sort-link field="category" sort="@q.Sort" dir="@q.Dir">Categoria</sort-link></th>
-                <th>Tamanho</th>
+                <th class="col-extra">Tamanho</th>
                 <th><sort-link field="status" sort="@q.Sort" dir="@q.Dir">Status</sort-link></th>
                 <th><sort-link field="updated" sort="@q.Sort" dir="@q.Dir">Atualizado</sort-link></th>
                 <th class="actions">Ações</th>
@@ -46,11 +46,11 @@
             @foreach (var d in paged.Items)
             {
                 <tr>
-                    <td><a class="cell-main" asp-action="Edit" asp-route-id="@d.Id">@d.Title</a></td>
-                    <td>@(d.Category ?? "—")</td>
-                    <td>@d.Length.ToString("N0", new System.Globalization.CultureInfo("pt-BR")) caracteres</td>
-                    <td><badge tone="@(d.IsActive ? "success" : "neutral")">@(d.IsActive ? "Ativo" : "Inativo")</badge></td>
-                    <td>@AppTime.Format(d.UpdatedAt, "dd/MM/yyyy")</td>
+                    <td class="cell-title"><a class="cell-main" asp-action="Edit" asp-route-id="@d.Id">@d.Title</a></td>
+                    <td data-label="Categoria">@(d.Category ?? "—")</td>
+                    <td class="col-extra nowrap" data-label="Tamanho">@d.Length.ToString("N0", new System.Globalization.CultureInfo("pt-BR")) caracteres</td>
+                    <td data-label="Status"><badge tone="@(d.IsActive ? "success" : "neutral")">@(d.IsActive ? "Ativo" : "Inativo")</badge></td>
+                    <td class="nowrap" data-label="Atualizado">@AppTime.Format(d.UpdatedAt, "dd/MM/yyyy")</td>
                     <td class="actions">
                         <div class="row-actions" style="justify-content:flex-end">
                             <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@d.Id" title="Editar"><icon name="edit" /></a>

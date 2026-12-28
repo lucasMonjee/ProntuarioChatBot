@@ -54,8 +54,8 @@
                 <th><sort-link field="patient" sort="@q.Sort" dir="@q.Dir">Paciente</sort-link></th>
                 <th>Formulário</th>
                 <th><sort-link field="status" sort="@q.Sort" dir="@q.Dir">Situação</sort-link></th>
-                <th>Respostas</th>
-                <th>Preenchida por</th>
+                <th class="col-extra">Respostas</th>
+                <th class="col-extra">Preenchida por</th>
                 <th><sort-link field="date" sort="@(q.Sort ?? "date")" dir="@(q.Sort is null ? "desc" : q.Dir)">Atualização</sort-link></th>
                 <th class="actions">Ações</th>
             </tr></thead>
@@ -63,12 +63,12 @@
             @foreach (var f in paged.Items)
             {
                 <tr>
-                    <td><a class="cell-main" asp-controller="Patients" asp-action="Details" asp-route-id="@f.PatientId">@f.PatientName</a></td>
-                    <td>@f.FormName</td>
-                    <td><badge tone="@AnamnesisRules.StatusTone(f.Status)">@AnamnesisRules.StatusLabel(f.Status)</badge></td>
-                    <td>@f.Answers</td>
-                    <td>@f.AuthorName</td>
-                    <td>@AppTime.Format(f.UpdatedAt)</td>
+                    <td class="cell-title"><a class="cell-main" asp-controller="Patients" asp-action="Details" asp-route-id="@f.PatientId">@f.PatientName</a></td>
+                    <td data-label="Formulário">@f.FormName</td>
+                    <td data-label="Situação"><badge tone="@AnamnesisRules.StatusTone(f.Status)">@AnamnesisRules.StatusLabel(f.Status)</badge></td>
+                    <td class="col-extra" data-label="Respostas">@f.Answers</td>
+                    <td class="col-extra" data-label="Preenchida por">@f.AuthorName</td>
+                    <td class="nowrap" data-label="Atualização">@AppTime.Format(f.UpdatedAt)</td>
                     <td class="actions">
                         <a class="btn btn-ghost btn-sm" asp-action="Filling" asp-route-id="@f.Id" title="Ver respostas"><icon name="eye" /></a>
                         @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-ghost btn-sm" asp-action="Fill" asp-route-id="@f.Id" title="Preencher ou editar"><icon name="edit" /></a> }

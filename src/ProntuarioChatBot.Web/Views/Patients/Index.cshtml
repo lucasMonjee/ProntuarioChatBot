@@ -42,12 +42,12 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th>ID</th>
+                        <th class="col-extra">ID</th>
                         <th><sort-link field="name" sort="@q.Sort" dir="@q.Dir">Nome completo</sort-link></th>
-                        <th>CPF</th>
+                        <th class="col-extra">CPF</th>
                         <th><sort-link field="phone" sort="@q.Sort" dir="@q.Dir">Telefone</sort-link></th>
                         <th><sort-link field="email" sort="@q.Sort" dir="@q.Dir">E-mail</sort-link></th>
-                        <th><sort-link field="created" sort="@q.Sort" dir="@q.Dir">Cadastro</sort-link></th>
+                        <th class="col-extra"><sort-link field="created" sort="@q.Sort" dir="@q.Dir">Cadastro</sort-link></th>
                         <th><sort-link field="status" sort="@q.Sort" dir="@q.Dir">Situação</sort-link></th>
                         <th class="actions">Ações</th>
                     </tr>
@@ -56,13 +56,13 @@
                 @foreach (var p in paged.Items)
                 {
                     <tr>
-                        <td><code>@Fmt.ShortId(p.Id)</code></td>
-                        <td><a class="cell-main" asp-action="Details" asp-route-id="@p.Id">@p.FullName</a></td>
-                        <td>@Fmt.CpfMasked(p.Cpf)</td>
-                        <td>@Fmt.Phone(p.Phone)</td>
-                        <td>@(p.Email ?? "—")</td>
-                        <td>@AppTime.Format(p.CreatedAt, "dd/MM/yyyy")</td>
-                        <td><badge tone="@(p.Status == PatientStatus.Active ? "success" : "neutral")">@(p.Status == PatientStatus.Active ? "Ativo" : "Inativo")</badge></td>
+                        <td class="col-extra" data-label="ID"><code>@Fmt.ShortId(p.Id)</code></td>
+                        <td class="cell-title"><a class="cell-main" asp-action="Details" asp-route-id="@p.Id">@p.FullName</a></td>
+                        <td class="col-extra nowrap" data-label="CPF">@Fmt.CpfMasked(p.Cpf)</td>
+                        <td class="nowrap" data-label="Telefone">@Fmt.Phone(p.Phone)</td>
+                        <td class="truncate" data-label="E-mail" title="@p.Email">@(p.Email ?? "—")</td>
+                        <td class="col-extra nowrap" data-label="Cadastro">@AppTime.Format(p.CreatedAt, "dd/MM/yyyy")</td>
+                        <td data-label="Situação"><badge tone="@(p.Status == PatientStatus.Active ? "success" : "neutral")">@(p.Status == PatientStatus.Active ? "Ativo" : "Inativo")</badge></td>
                         <td class="actions">
                             <a class="btn btn-ghost btn-sm" asp-action="Details" asp-route-id="@p.Id" title="Visualizar"><icon name="eye" /></a>
                             @if (User.HasPermission(Permission.EditPatients))
