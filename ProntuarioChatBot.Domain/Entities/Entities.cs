@@ -47,6 +47,9 @@ public class AppUser
     public int FailedLoginCount { get; set; }
     public DateTime? LockoutEnd { get; set; }
     public DateTime? LastLoginAt { get; set; }
+
+    /// <summary>Quando concluiu ou pulou o tour do sistema; null = abre sozinho no painel.</summary>
+    public DateTime? TourSeenAt { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 

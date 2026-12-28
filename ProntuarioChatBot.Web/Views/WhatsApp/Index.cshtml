@@ -25,7 +25,7 @@
             </select>
         </div>
         <input type="hidden" name="sort" value="@q.Sort" /><input type="hidden" name="dir" value="@q.Dir" />
-        <button class="btn btn-secondary" type="submit"><icon name="filter" />Filtrar</button>
+        <button class="btn btn-secondary" type="submit"><icon name="search" />Buscar</button>
         @if (filtered) { <a class="btn btn-ghost" asp-action="Index">Limpar</a> }
     </form>
 
@@ -46,23 +46,23 @@
             <tbody>
             @foreach (var a in paged.Items)
             {
-                <tr>
+                <tr data-href="@Url.Action("Edit", new { id = a.Id })">
                     <td class="cell-title nowrap cell-main">@Fmt.Phone(a.PhoneNumber)</td>
                     <td data-label="Usuário">@a.UserName</td>
                     <td data-label="Status"><badge tone="@(a.IsActive ? "success" : "neutral")">@(a.IsActive ? "Ativo" : "Inativo")</badge></td>
                     <td class="nowrap" data-label="Cadastro">@AppTime.Format(a.CreatedAt, "dd/MM/yyyy")</td>
                     <td class="actions">
-                        <div class="row-actions" style="justify-content:flex-end">
-                            <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@a.Id" title="Editar"><icon name="edit" /></a>
+                            <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@a.Id"><icon name="edit" />Editar</a>
+                            <more-menu>
                             <form asp-action="SetActive" asp-route-id="@a.Id" method="post" data-confirm="@(a.IsActive ? "Desativar este número? A conversa em andamento será encerrada." : "Ativar este número?")"
                                   data-confirm-title="@(a.IsActive ? "Desativar número" : "Ativar número")" data-confirm-tone="@(a.IsActive ? "danger" : "primary")">
                                 <input type="hidden" name="active" value="@((!a.IsActive).ToString().ToLowerInvariant())" />
-                                <button class="btn btn-ghost btn-sm" title="@(a.IsActive ? "Desativar" : "Ativar")"><icon name="toggle" /></button>
+                                <button class="menu-item"><icon name="toggle" />@(a.IsActive ? "Desativar" : "Ativar")</button>
                             </form>
                             <form asp-action="Delete" asp-route-id="@a.Id" method="post" data-confirm="Remover este número? As conversas e confirmações dele serão apagadas." data-confirm-title="Remover número">
-                                <button class="btn btn-ghost btn-sm" title="Remover"><icon name="trash" /></button>
+                                <button class="menu-item menu-danger"><icon name="trash" />Remover</button>
                             </form>
-                        </div>
+                            </more-menu>
                     </td>
                 </tr>
             }

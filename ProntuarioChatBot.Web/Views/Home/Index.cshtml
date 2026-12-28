@@ -5,7 +5,7 @@
     var d = Model.Data;
 }
 
-<div class="grid grid-4" style="margin-bottom:1.25rem">
+<div class="grid grid-auto" style="margin-bottom:1.25rem">
     @if (Model.ShowPatients)
     {
         <div class="card stat"><span class="stat-icon"><icon name="users" /></span><div><div class="stat-value">@d.TotalPatients</div><div class="stat-label">Pacientes cadastrados</div></div></div>
@@ -22,19 +22,17 @@
     }
 </div>
 
-<div class="card">
-    <h2>Acesso rápido</h2>
-    <div class="grid grid-4">
-        @if (User.HasPermission(Permission.EditPatients)) { <a class="quick" asp-controller="Patients" asp-action="Create"><icon name="user-plus" />Novo paciente</a> }
-        @if (User.HasPermission(Permission.ManageAppointments)) { <a class="quick" asp-controller="Appointments" asp-action="Create"><icon name="calendar" />Novo atendimento</a> }
-        @if (User.HasPermission(Permission.ViewAnamnesis)) { <a class="quick" asp-controller="Anamnesis" asp-action="Index"><icon name="clipboard" />Anamneses</a> }
-        @if (User.HasPermission(Permission.UseAI)) { <a class="quick" asp-controller="Ai" asp-action="Index"><icon name="sparkles" />Assistente de IA</a> }
-        @if (User.HasPermission(Permission.ViewPatients)) { <a class="quick" asp-controller="Patients" asp-action="Index"><icon name="users" />Pacientes</a> }
-        @if (User.HasPermission(Permission.ManageWhatsApp)) { <a class="quick" asp-controller="WhatsApp" asp-action="Index"><icon name="phone" />WhatsApp</a> }
-        @if (User.HasPermission(Permission.ManageUsers)) { <a class="quick" asp-controller="Users" asp-action="Index"><icon name="shield" />Usuários</a> }
-        @if (User.HasPermission(Permission.ManageSettings)) { <a class="quick" asp-controller="Settings" asp-action="Index"><icon name="settings" />Configurações</a> }
+@if (User.HasPermission(Permission.EditPatients) || User.HasPermission(Permission.ManageAppointments) || User.HasPermission(Permission.EditAnamnesis))
+{
+    <div class="card" data-tour-title="Comece por aqui" data-tour="Estes são os botões que você mais vai usar. Clique no que quer fazer, e o sistema abre a tela certa.">
+        <h2>O que você quer fazer?</h2>
+        <div class="grid grid-auto">
+            @if (User.HasPermission(Permission.EditPatients)) { <a class="quick" asp-controller="Patients" asp-action="Create"><icon name="user-plus" />Cadastrar paciente</a> }
+            @if (User.HasPermission(Permission.ManageAppointments)) { <a class="quick" asp-controller="Appointments" asp-action="Create"><icon name="calendar" />Registrar atendimento</a> }
+            @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="quick" asp-controller="Anamnesis" asp-action="Invite"><icon name="send" />Enviar ficha ao paciente</a> }
+        </div>
     </div>
-</div>
+}
 
 <div class="grid grid-2">
     @if (Model.ShowAppointments)

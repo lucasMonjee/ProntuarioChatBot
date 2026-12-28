@@ -9,17 +9,28 @@ using ProntuarioChatBot.Web.ViewModels;
 
 namespace ProntuarioChatBot.Web.Controllers;
 
-public sealed class HomeController(DashboardService dashboard) : Controller
+public sealed class HomeController(DashboardService dashboard, UserService users) : Controller
 {
     [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken ct) =>
-        View(new DashboardViewModel
+    public async Task<IActionResult> Index(CancellationToken ct)
+    {
+        ViewData["AutoTour"] = (await users.GetAsync(User.GetUserId(), ct))?.TourSeenAt is null;
+        return View(new DashboardViewModel
         {
             Data = await dashboard.GetAsync(ct),
             ShowPatients = User.HasPermission(Permission.ViewPatients),
             ShowAppointments = User.HasPermission(Permission.ManageAppointments),
             ShowAnamnesis = User.HasPermission(Permission.ViewAnamnesis),
         });
+    }
+
+    /// <summary>O tour já foi visto (ou pulado): não abre mais sozinho para este usuário.</summary>
+    [HttpPost]
+    public async Task<IActionResult> TourSeen(CancellationToken ct)
+    {
+        await users.MarkTourSeenAsync(User.GetUserId(), ct);
+        return NoContent();
+    }
 
     [AllowAnonymous]
     [HttpGet, HttpPost]

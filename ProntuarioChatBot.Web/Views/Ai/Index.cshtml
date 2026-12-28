@@ -1,6 +1,7 @@
 @model IReadOnlyList<ChatListItem>
 @{
     ViewData["Title"] = "Assistente de IA";
+    ViewData["Help"] = "Aqui você conversa com o ajudante do computador sobre os seus pacientes.";
     ViewData["Subtitle"] = "Converse sobre pacientes, peça análises e consulte a base de conhecimento";
     var patients = (List<(Guid Id, string Name)>)ViewData["Patients"]!;
     var selected = ViewData["PatientId"] as Guid?;
@@ -15,7 +16,7 @@
         <form method="post" asp-action="New" data-no-loading>
             <div class="field">
                 <label for="patientId">Paciente em foco (opcional)</label>
-                <select id="patientId" name="patientId" class="input">
+                <select id="patientId" name="patientId" class="input" data-tour-title="Escolha a pessoa" data-tour="Clique aqui e escolha sobre quem você quer perguntar.">
                     <option value="">Conversa geral (sem paciente)</option>
                     @foreach (var p in patients)
                     {
@@ -24,7 +25,7 @@
                 </select>
                 @if (patients.Count == 0) { <small class="hint">Nenhum paciente liberado para o assistente ainda. Um administrador pode liberar em Pacientes → Acesso do assistente.</small> }
             </div>
-            <div class="form-actions">
+            <div class="form-actions" data-tour-title="Resumo ou conversa" data-tour="Iniciar análise faz um resumo pronto. Iniciar conversa abre uma tela para você escrever a sua pergunta.">
                 <button type="submit" formaction="@Url.Action("StartAnalysis")" class="btn btn-secondary" title="Gera uma análise estruturada do paciente selecionado"><icon name="activity" />Iniciar análise</button>
                 <button type="submit" class="btn btn-primary"><icon name="message" />Iniciar conversa</button>
             </div>

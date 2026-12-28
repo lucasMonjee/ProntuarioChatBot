@@ -32,7 +32,7 @@
 /* 2. Base ------------------------------------------------------------------ */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; font-family: var(--font); font-size: 15px; line-height: 1.5; color: var(--text); background: var(--bg); }
+body { margin: 0; font-family: var(--font); font-size: 16px; line-height: 1.5; color: var(--text); background: var(--bg); }
 h1, h2, h3, h4 { margin: 0 0 .4em; line-height: 1.25; font-weight: 650; letter-spacing: -.01em; }
 h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; } h3 { font-size: 1.05rem; }
 p { margin: 0 0 1em; }
@@ -64,7 +64,8 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 1.2rem 0; }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .topbar { display: flex; align-items: center; gap: 1rem; padding: .75rem 1.75rem; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 30; }
 .topbar-title { font-weight: 600; flex: 1; color: var(--muted); }
-.content { padding: 1.75rem; max-width: 1280px; width: 100%; margin: 0 auto; }
+.content { padding: 1.75rem; max-width: 1840px; width: 100%; margin: 0 auto; }
+.content:has(> .card .form-grid, > .card .form-section, > .card .timeline) { max-width: 1080px; } /* formulário e leitura: linhas largas demais cansam */
 .page-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; }
 .page-header h1 { margin-bottom: .15rem; }
 .page-subtitle { color: var(--muted); margin: 0; }
@@ -77,7 +78,11 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 1.2rem 0; }
 .user-menu-panel { position: absolute; right: 0; top: calc(100% + 6px); min-width: 220px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: .5rem; }
 .user-menu-info { display: flex; flex-direction: column; padding: .5rem .6rem .7rem; border-bottom: 1px solid var(--border); margin-bottom: .4rem; }
 .menu-item { display: flex; align-items: center; gap: .6rem; width: 100%; background: none; border: 0; padding: .55rem .6rem; border-radius: var(--radius-sm); cursor: pointer; font: inherit; color: var(--text); }
-.menu-item:hover { background: var(--bg); }
+.menu-item:hover { background: var(--bg); text-decoration: none; }
+.menu-danger { color: var(--danger); }
+.more { display: inline-block; }
+.more-panel { position: fixed; inset: auto; margin: 0; min-width: 210px; max-width: calc(100vw - 16px); padding: .4rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); box-shadow: 0 10px 30px rgba(31, 50, 54, .18); text-align: left; }
+.more-panel form { display: block !important; margin: 0 !important; }
 
 /* 4. Componentes ----------------------------------------------------------- */
 .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.25rem 1.4rem; margin-bottom: 1.25rem; }
@@ -89,6 +94,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 1.2rem 0; }
 .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.grid-auto { grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); }
 .split { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
 
 /* botões */
@@ -147,16 +153,17 @@ textarea.input { resize: vertical; min-height: 90px; }
 /* tabelas */
 .table-wrap { overflow-x: auto; container: tabela / inline-size; }
 .table { width: 100%; border-collapse: collapse; }
-.table th, .table td { padding: .8rem 1.1rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
-.table th { font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 650; background: #fbfdfd; white-space: nowrap; }
+.table th, .table td { padding: 1rem 1.25rem; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table th { font-size: .82rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 650; background: #fbfdfd; white-space: nowrap; }
 .table tbody tr:hover { background: #f8fbfb; }
+.table tr[data-href] { cursor: pointer; }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table .actions { text-align: right; white-space: nowrap; }
 .table .actions .btn, .table .actions form { margin-left: .25rem; }
 .table .actions form { display: inline-block; }
 .sort-link { color: inherit; } .sort-link.active { color: var(--primary-dark); }
 .cell-main { font-weight: 600; display: block; }
-.cell-sub { color: var(--muted); font-size: .84rem; }
+.cell-sub { color: var(--muted); font-size: .88rem; }
 .nowrap { white-space: nowrap; }
 
 /* As tabelas respondem à largura do próprio cartão (não da janela): a barra lateral muda o espaço disponível. */
@@ -306,10 +313,16 @@ textarea.input { resize: vertical; min-height: 90px; }
 .chat-list a:hover, .chat-list a.active { background: var(--primary-soft); text-decoration: none; }
 
 /* designer de formulários */
-.designer-cat { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 1rem; overflow: hidden; }
-.designer-cat-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 1.1rem; background: var(--primary-soft); flex-wrap: wrap; }
-.designer-q { display: flex; justify-content: space-between; gap: 1rem; padding: .75rem 1.1rem; border-top: 1px solid var(--border); align-items: center; flex-wrap: wrap; }
-.designer-q.inactive { opacity: .55; }
+.designer-cat { position: relative; padding: 0; margin-bottom: .8rem; }
+.designer-menu { position: absolute; top: .75rem; right: 1rem; }
+.designer-cat summary { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .8rem; padding: 1rem 7rem 1rem 1.25rem; cursor: pointer; list-style: none; border-radius: var(--radius); }
+.designer-cat summary::-webkit-details-marker { display: none; }
+.designer-cat summary:hover { background: #f8fbfb; }
+.designer-cat summary > .icon { transform: rotate(-90deg); transition: transform .15s; }
+.designer-cat details[open] summary > .icon { transform: none; }
+.designer-title { font-weight: 650; font-size: 1.1rem; }
+.designer-body { padding: 0 1.25rem 1.25rem; }
+.designer-body .list { margin-bottom: 1rem; }
 details.inline-edit > summary { cursor: pointer; list-style: none; display: inline-flex; }
 details.inline-edit > summary::-webkit-details-marker { display: none; }
 details.inline-edit[open] { width: 100%; flex-basis: 100%; padding: .8rem 0 .2rem; }
@@ -381,3 +394,15 @@ details.inline-edit[open] { width: 100%; flex-basis: 100%; padding: .8rem 0 .2re
     .grid-row { grid-template-columns: 1fr 1fr; }
     .grid-row label:nth-of-type(1), .grid-row label:nth-of-type(4) { grid-column: 1 / -1; }
 }
+
+/* Tour --------------------------------------------------------------------- */
+.tour { position: fixed; inset: 0; z-index: 90; }
+.tour-hole { position: fixed; border-radius: var(--radius-sm); box-shadow: 0 0 0 3px var(--primary), 0 0 0 9999px rgba(31, 50, 54, .55); pointer-events: none; }
+.tour-hole-empty { inset: 0; border-radius: 0; box-shadow: none; background: rgba(31, 50, 54, .55); }
+.tour-card { position: fixed; width: min(400px, calc(100vw - 24px)); background: var(--surface); border-radius: var(--radius); padding: 1.2rem 1.3rem; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); }
+.tour-card h2 { margin-bottom: .4rem; font-size: 1.35rem; }
+.tour-card p { font-size: 1.1rem; }
+.tour-count { color: var(--muted); font-size: .85rem; margin-bottom: .3rem; }
+.tour-actions { display: flex; gap: .5rem; justify-content: flex-end; }
+.tour-skip { margin-right: auto; }
+.tour-still .sidebar { transition: none; }

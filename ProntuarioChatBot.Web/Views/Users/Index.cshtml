@@ -33,7 +33,7 @@
             </select>
         </div>
         <input type="hidden" name="sort" value="@q.Sort" /><input type="hidden" name="dir" value="@q.Dir" />
-        <button class="btn btn-secondary" type="submit"><icon name="filter" />Filtrar</button>
+        <button class="btn btn-secondary" type="submit"><icon name="search" />Buscar</button>
         @if (filtered) { <a class="btn btn-ghost" asp-action="Index">Limpar</a> }
     </form>
 
@@ -45,7 +45,6 @@
     {
         <div class="table-wrap"><table class="table">
             <thead><tr>
-                <th class="col-extra">ID</th>
                 <th><sort-link field="name" sort="@q.Sort" dir="@q.Dir">Nome completo</sort-link></th>
                 <th><sort-link field="email" sort="@q.Sort" dir="@q.Dir">E-mail</sort-link></th>
                 <th class="col-extra">Telefone</th>
@@ -58,8 +57,7 @@
             <tbody>
             @foreach (var u in paged.Items)
             {
-                <tr>
-                    <td class="col-extra" data-label="ID"><code>@Fmt.ShortId(u.Id)</code></td>
+                <tr data-href="@Url.Action("Details", new { id = u.Id })">
                     <td class="cell-title"><a class="cell-main" asp-action="Details" asp-route-id="@u.Id">@u.Name</a></td>
                     <td class="truncate" data-label="E-mail" title="@u.Email">@u.Email</td>
                     <td class="col-extra nowrap" data-label="Telefone">@Fmt.Phone(u.Phone)</td>
@@ -68,8 +66,7 @@
                     <td class="col-extra nowrap" data-label="Cadastro">@AppTime.Format(u.CreatedAt, "dd/MM/yyyy")</td>
                     <td data-label="Status"><badge tone="@(u.IsActive ? "success" : "neutral")">@(u.IsActive ? "Ativo" : "Inativo")</badge></td>
                     <td class="actions">
-                        <a class="btn btn-ghost btn-sm" asp-action="Details" asp-route-id="@u.Id" title="Detalhes"><icon name="eye" /></a>
-                        <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@u.Id" title="Editar"><icon name="edit" /></a>
+                        <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@u.Id"><icon name="edit" />Editar</a>
                     </td>
                 </tr>
             }

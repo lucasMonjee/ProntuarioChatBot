@@ -1,6 +1,7 @@
 @model FillingListViewModel
 @{
     ViewData["Title"] = "Anamneses";
+    ViewData["Help"] = "Aqui ficam as fichas de perguntas que os pacientes responderam.";
     ViewData["Subtitle"] = Model.PatientName is null ? "Fichas preenchidas e em andamento" : $"Anamneses de {Model.PatientName}";
     var q = Model.Query;
     var paged = Model.Page;
@@ -8,8 +9,8 @@
 }
 @section Actions {
     @if (User.HasPermission(Permission.ConfigureForms)) { <a class="btn btn-ghost" asp-action="Forms"><icon name="settings" />Modelos de anamnese</a> }
-    @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-secondary" asp-action="Invite" asp-route-patientId="@q.PatientId"><icon name="send" />Enviar ficha</a> }
-    @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-primary" asp-action="Start" asp-route-patientId="@q.PatientId"><icon name="plus" />Nova anamnese</a> }
+    @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-secondary" asp-action="Invite" asp-route-patientId="@q.PatientId" data-tour-title="Enviar ficha" data-tour="Clique aqui para a própria pessoa responder pelo celular dela."><icon name="send" />Enviar ficha</a> }
+    @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-primary" asp-action="Start" asp-route-patientId="@q.PatientId" data-tour-title="Nova anamnese" data-tour="Clique aqui se você mesma vai fazer as perguntas e escrever as respostas."><icon name="plus" />Nova anamnese</a> }
 }
 
 <div class="card card-flush">
@@ -40,7 +41,7 @@
             </select>
         </div>
         <input type="hidden" name="sort" value="@q.Sort" /><input type="hidden" name="dir" value="@q.Dir" />
-        <button class="btn btn-secondary" type="submit"><icon name="filter" />Filtrar</button>
+        <button class="btn btn-secondary" type="submit"><icon name="search" />Buscar</button>
         @if (filtered) { <a class="btn btn-ghost" asp-action="Index">Limpar</a> }
     </form>
 
@@ -50,7 +51,7 @@
     }
     else
     {
-        <div class="table-wrap"><table class="table">
+        <div class="table-wrap" data-tour-title="A lista" data-tour="Clique em cima de uma ficha para ler as respostas."><table class="table">
             <thead><tr>
                 <th><sort-link field="patient" sort="@q.Sort" dir="@q.Dir">Paciente</sort-link></th>
                 <th>Formulário</th>
@@ -63,16 +64,19 @@
             <tbody>
             @foreach (var f in paged.Items)
             {
-                <tr>
-                    <td class="cell-title"><a class="cell-main" asp-controller="Patients" asp-action="Details" asp-route-id="@f.PatientId">@f.PatientName</a></td>
+                <tr data-href="@Url.Action("Filling", new { id = f.Id })">
+                    <td class="cell-title"><a class="cell-main" asp-action="Filling" asp-route-id="@f.Id">@f.PatientName</a></td>
                     <td data-label="Formulário">@f.FormName</td>
                     <td data-label="Situação"><badge tone="@AnamnesisRules.StatusTone(f.Status)">@AnamnesisRules.StatusLabel(f.Status)</badge></td>
                     <td class="col-extra" data-label="Respostas">@f.Answers</td>
                     <td class="col-extra" data-label="Preenchida por">@f.AuthorName</td>
                     <td class="nowrap" data-label="Atualização">@AppTime.Format(f.UpdatedAt)</td>
                     <td class="actions">
-                        <a class="btn btn-ghost btn-sm" asp-action="Filling" asp-route-id="@f.Id" title="Ver respostas"><icon name="eye" /></a>
-                        @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-ghost btn-sm" asp-action="Fill" asp-route-id="@f.Id" title="Preencher ou editar"><icon name="edit" /></a> }
+                        @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-ghost btn-sm" asp-action="Fill" asp-route-id="@f.Id"><icon name="edit" />Editar</a> }
+                        <more-menu>
+                            <a class="menu-item" asp-action="Filling" asp-route-id="@f.Id"><icon name="eye" />Ver respostas</a>
+                            @if (User.HasPermission(Permission.ViewPatients)) { <a class="menu-item" asp-controller="Patients" asp-action="Details" asp-route-id="@f.PatientId"><icon name="user" />Abrir paciente</a> }
+                        </more-menu>
                     </td>
                 </tr>
             }

@@ -2,15 +2,18 @@
 @{
     var p = Model.Patient;
     ViewData["Title"] = p.FullName;
-    ViewData["Subtitle"] = $"Paciente {Fmt.ShortId(p.Id)} · cadastrado em {AppTime.Format(p.CreatedAt, "dd/MM/yyyy")}";
+    ViewData["Help"] = "Aqui está tudo sobre esta pessoa: os dados, as sessões e as fichas dela.";
+    ViewData["Subtitle"] = $"Paciente desde {AppTime.Format(p.CreatedAt, "dd/MM/yyyy")}";
     var today = DateOnly.FromDateTime(AppTime.ToLocal(DateTime.UtcNow));
 }
 @section Actions {
-    <a class="btn btn-ghost" asp-action="History" asp-route-id="@p.Id"><icon name="history" />Histórico</a>
-    @if (User.HasPermission(Permission.ManageAppointments)) { <a class="btn btn-secondary" asp-controller="Appointments" asp-action="Create" asp-route-patientId="@p.Id"><icon name="calendar" />Novo atendimento</a> }
-    @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="btn btn-secondary" asp-controller="Anamnesis" asp-action="Start" asp-route-patientId="@p.Id"><icon name="clipboard" />Nova anamnese</a> }
-    @if (User.HasPermission(Permission.EditAnamnesis) && p.Status == PatientStatus.Active) { <a class="btn btn-secondary" asp-controller="Anamnesis" asp-action="Invite" asp-route-patientId="@p.Id"><icon name="send" />Enviar ficha</a> }
-    @if (User.HasPermission(Permission.EditPatients)) { <a class="btn btn-primary" asp-action="Edit" asp-route-id="@p.Id"><icon name="edit" />Editar</a> }
+    <more-menu text="Mais opções">
+        @if (User.HasPermission(Permission.EditPatients)) { <a class="menu-item" asp-action="Edit" asp-route-id="@p.Id"><icon name="edit" />Editar cadastro</a> }
+        @if (User.HasPermission(Permission.EditAnamnesis)) { <a class="menu-item" asp-controller="Anamnesis" asp-action="Start" asp-route-patientId="@p.Id"><icon name="clipboard" />Preencher anamnese aqui</a> }
+        <a class="menu-item" asp-action="History" asp-route-id="@p.Id"><icon name="history" />Ver histórico</a>
+    </more-menu>
+    @if (User.HasPermission(Permission.EditAnamnesis) && p.Status == PatientStatus.Active) { <a class="btn btn-secondary" asp-controller="Anamnesis" asp-action="Invite" asp-route-patientId="@p.Id" data-tour-title="Enviar ficha" data-tour="Clique aqui para mandar as perguntas para a pessoa responder no celular dela."><icon name="send" />Enviar ficha</a> }
+    @if (User.HasPermission(Permission.ManageAppointments)) { <a class="btn btn-primary" asp-controller="Appointments" asp-action="Create" asp-route-patientId="@p.Id" data-tour-title="Novo atendimento" data-tour="Clique aqui depois de cada sessão, para anotar como foi."><icon name="calendar" />Novo atendimento</a> }
 }
 <div class="split">
     <div>
@@ -26,7 +29,7 @@
             </dl>
         </div>
         <div class="card">
-            <div class="card-head"><h2>Últimos atendimentos</h2><span class="muted">@Model.AppointmentCount no total</span></div>
+            <div class="card-head" data-tour-title="Sessões anteriores" data-tour="Aqui aparecem as últimas sessões. Clique na data para ler o que foi anotado."><h2>Últimos atendimentos</h2><span class="muted">@Model.AppointmentCount no total</span></div>
             @if (Model.RecentAppointments.Count == 0)
             {
                 <partial name="_EmptyState" model='("calendar", "Nenhum atendimento", "Os atendimentos deste paciente aparecerão aqui.")' />

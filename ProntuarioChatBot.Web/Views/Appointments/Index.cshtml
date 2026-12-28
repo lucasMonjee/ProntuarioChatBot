@@ -1,12 +1,13 @@
 @model AppointmentListViewModel
 @{
     ViewData["Title"] = "Atendimentos";
+    ViewData["Help"] = "Aqui ficam as anotações de todas as sessões, da mais nova para a mais antiga.";
     ViewData["Subtitle"] = Model.PatientName is null ? "Todos os atendimentos, do mais recente ao mais antigo" : $"Atendimentos de {Model.PatientName}";
     var q = Model.Query;
     var paged = Model.Page;
     var filtered = !string.IsNullOrWhiteSpace(q.Search) || q.Status is not null || q.From is not null || q.To is not null || q.PatientId is not null;
 }
-@section Actions { <a class="btn btn-primary" asp-action="Create" asp-route-patientId="@q.PatientId"><icon name="plus" />Novo atendimento</a> }
+@section Actions { <a class="btn btn-primary" asp-action="Create" asp-route-patientId="@q.PatientId" data-tour-title="Anotar uma sessão" data-tour="Clique aqui depois de atender. Você escolhe a pessoa e escreve como foi."><icon name="plus" />Novo atendimento</a> }
 
 <div class="card card-flush">
     <form method="get" class="filters" data-autosubmit>
@@ -28,7 +29,7 @@
         <div class="field"><label for="from">De</label><input id="from" type="date" name="from" class="input" value="@q.From?.ToString("yyyy-MM-dd")" /></div>
         <div class="field"><label for="to">Até</label><input id="to" type="date" name="to" class="input" value="@q.To?.ToString("yyyy-MM-dd")" /></div>
         <input type="hidden" name="sort" value="@q.Sort" /><input type="hidden" name="dir" value="@q.Dir" />
-        <button class="btn btn-secondary" type="submit"><icon name="filter" />Filtrar</button>
+        <button class="btn btn-secondary" type="submit"><icon name="search" />Buscar</button>
         @if (filtered) { <a class="btn btn-ghost" asp-action="Index">Limpar</a> }
     </form>
 
@@ -38,7 +39,7 @@
     }
     else
     {
-        <div class="table-wrap"><table class="table">
+        <div class="table-wrap" data-tour-title="A lista" data-tour="Clique em cima de uma sessão para ler. Para corrigir alguma coisa, clique em Editar."><table class="table">
             <thead><tr>
                 <th><sort-link field="date" sort="@(q.Sort ?? "date")" dir="@(q.Sort is null ? "desc" : q.Dir)">Data e hora</sort-link></th>
                 <th><sort-link field="patient" sort="@q.Sort" dir="@q.Dir">Paciente</sort-link></th>
@@ -50,15 +51,18 @@
             <tbody>
             @foreach (var a in paged.Items)
             {
-                <tr>
+                <tr data-href="@Url.Action("Details", new { id = a.Id })">
                     <td class="nowrap" data-label="Data e hora">@a.ScheduledAt.ToString("dd/MM/yyyy HH:mm")</td>
-                    <td class="cell-title"><a class="cell-main" asp-controller="Patients" asp-action="Details" asp-route-id="@a.PatientId">@a.PatientName</a></td>
+                    <td class="cell-title"><a class="cell-main" asp-action="Details" asp-route-id="@a.Id">@a.PatientName</a></td>
                     <td class="truncate" data-label="Descrição">@a.Description</td>
                     <td class="col-extra" data-label="Profissional">@a.ProfessionalName</td>
                     <td data-label="Situação"><badge tone="@(a.Status == AppointmentStatus.Completed ? "success" : a.Status == AppointmentStatus.Scheduled ? "info" : "neutral")">@PatientService.StatusLabel(a.Status)</badge></td>
                     <td class="actions">
-                        <a class="btn btn-ghost btn-sm" asp-action="Details" asp-route-id="@a.Id" title="Detalhes"><icon name="eye" /></a>
-                        <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@a.Id" title="Editar"><icon name="edit" /></a>
+                        <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@a.Id"><icon name="edit" />Editar</a>
+                        <more-menu>
+                            <a class="menu-item" asp-action="Details" asp-route-id="@a.Id"><icon name="eye" />Abrir atendimento</a>
+                            @if (User.HasPermission(Permission.ViewPatients)) { <a class="menu-item" asp-controller="Patients" asp-action="Details" asp-route-id="@a.PatientId"><icon name="user" />Abrir paciente</a> }
+                        </more-menu>
                     </td>
                 </tr>
             }

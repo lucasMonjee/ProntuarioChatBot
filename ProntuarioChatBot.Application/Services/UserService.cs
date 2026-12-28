@@ -62,6 +62,14 @@ public sealed class UserService(
         return OpResult<AppUser>.Ok(user);
     }
 
+    public async Task MarkTourSeenAsync(Guid id, CancellationToken ct = default)
+    {
+        var user = await users.FindForUpdateAsync(id, ct);
+        if (user is null || user.TourSeenAt is not null) return;
+        user.TourSeenAt = time.GetUtcNow().UtcDateTime;
+        await uow.SaveChangesAsync(ct);
+    }
+
     public async Task<OpResult> SetActiveAsync(Guid id, bool active, Guid actorId, CancellationToken ct = default)
     {
         var user = await users.FindForUpdateAsync(id, ct);

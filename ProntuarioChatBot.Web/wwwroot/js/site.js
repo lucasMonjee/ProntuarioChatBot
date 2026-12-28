@@ -132,6 +132,44 @@
         });
     });
 
+    /* ---- Menu "Mais": posiciona junto ao botão e fecha ao escolher ---- */
+    $$('.more-panel').forEach(function (panel) {
+        var button = panel.previousElementSibling;
+        panel.addEventListener('toggle', function (e) {
+            if (e.newState !== 'open') return;
+            var b = button.getBoundingClientRect(), gap = 6;
+            var top = b.bottom + gap;
+            if (top + panel.offsetHeight > window.innerHeight - 8) top = Math.max(8, b.top - gap - panel.offsetHeight);
+            panel.style.top = top + 'px';
+            panel.style.left = Math.max(8, b.right - panel.offsetWidth) + 'px';
+        });
+        panel.addEventListener('click', function (e) { if (e.target.closest('a, button')) panel.hidePopover(); });
+    });
+    window.addEventListener('scroll', function () { $$('.more-panel:popover-open').forEach(function (p) { p.hidePopover(); }); }, { passive: true });
+
+    /* ---- Clicar na linha abre o registro (o nome continua sendo um link, para o teclado) ---- */
+    document.addEventListener('click', function (e) {
+        var row = e.target.closest('tr[data-href]');
+        if (!row || e.target.closest('a, button, input, select, label, .more-panel')) return;
+        if (String(window.getSelection())) return; // estava selecionando texto
+        if (e.ctrlKey || e.metaKey) window.open(row.dataset.href); else window.location.href = row.dataset.href;
+    });
+
+    /* ---- Montagem da ficha: lembra as categorias abertas e a posição da tela ---- */
+    var remembered = $$('details[data-remember]');
+    if (remembered.length) {
+        var scrollKey = 'scroll:' + location.pathname;
+        remembered.forEach(function (d) {
+            if (sessionStorage.getItem(d.dataset.remember) === '1') d.open = true;
+            d.addEventListener('toggle', function () { sessionStorage.setItem(d.dataset.remember, d.open ? '1' : '0'); });
+            var keep = function () { sessionStorage.setItem(scrollKey, String(window.scrollY)); };
+            d.closest('.card').addEventListener('submit', keep);
+            d.closest('.card').addEventListener('click', function (e) { if (e.target.closest('a')) keep(); });
+        });
+        var y = sessionStorage.getItem(scrollKey);
+        if (y !== null) { sessionStorage.removeItem(scrollKey); window.scrollTo(0, Number(y)); }
+    }
+
     /* ---- Aviso ao sair sem enviar ---- */
     $$('form[data-warn-unsaved]').forEach(function (form) {
         var dirty = false;
