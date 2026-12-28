@@ -36,11 +36,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\ProntuarioChatBot.Domain\ProntuarioChatBot.Domain.csproj" />
-    <ProjectReference Include="..\..\src\ProntuarioChatBot.Application\ProntuarioChatBot.Application.csproj" />
-    <ProjectReference Include="..\..\src\ProntuarioChatBot.Infrastructure\ProntuarioChatBot.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\src\ProntuarioChatBot.Web\ProntuarioChatBot.Web.csproj" />
-    <ProjectReference Include="..\..\src\ProntuarioChatBot.Api\ProntuarioChatBot.Api.csproj" />
+    <ProjectReference Include="..\ProntuarioChatBot.Domain\ProntuarioChatBot.Domain.csproj" />
+    <ProjectReference Include="..\ProntuarioChatBot.Application\ProntuarioChatBot.Application.csproj" />
+    <ProjectReference Include="..\ProntuarioChatBot.Infrastructure\ProntuarioChatBot.Infrastructure.csproj" />
+    <ProjectReference Include="..\ProntuarioChatBot.Web\ProntuarioChatBot.Web.csproj" />
+    <ProjectReference Include="..\ProntuarioChatBot.Api\ProntuarioChatBot.Api.csproj" />
   </ItemGroup>
 
 </Project>

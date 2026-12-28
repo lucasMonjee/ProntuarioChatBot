@@ -1,6 +1,12 @@
 **/bin/
 **/obj/
-tests/
+ProntuarioChatBot.Tests/
+docs/
+deploy/
+scripts/
+.vs/
+.claude/
+.github/
 .git/
 .env
 *.md

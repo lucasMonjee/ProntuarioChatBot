@@ -7,16 +7,15 @@ no banco de dados.
 ## Arquitetura (Clean Architecture + DDD)
 
 ```
-src/
-  ProntuarioChatBot.Domain          entidades com comportamento e regras puras (CPF, telefone, senha, permissões, anamnese)
-  ProntuarioChatBot.Application     casos de uso (services), DTOs, agente de IA e ferramentas, portão do WhatsApp, sessões,
-                                    autorização por paciente; define as PORTAS: repositórios, IUnitOfWork, IOllamaClient,
-                                    IWhatsAppSender, IEmailSender, IPasswordHasher, IRuntimeSettings
-  ProntuarioChatBot.Infrastructure  ADAPTADORES: EF Core/Npgsql (AppDbContext, migrações, repositórios), Ollama, Evolution,
-                                    SMTP, Data Protection (segredos cifrados), cookie/políticas de permissão
-  ProntuarioChatBot.Web             MVC (Controllers, Views Razor, ViewModels, wwwroot) – a interface da profissional
-  ProntuarioChatBot.Api             REST /api/v1, webhook da Evolution, /api/admin e manutenção de sessões
-tests/ProntuarioChatBot.Tests       integração (Web e Api sobre SQLite), unidade e testes de arquitetura
+ProntuarioChatBot.Domain          entidades com comportamento e regras puras (CPF, telefone, senha, permissões, anamnese)
+ProntuarioChatBot.Application     casos de uso (services), DTOs, agente de IA e ferramentas, portão do WhatsApp, sessões,
+                                  autorização por paciente; define as PORTAS: repositórios, IUnitOfWork, IOllamaClient,
+                                  IWhatsAppSender, IEmailSender, IPasswordHasher, IRuntimeSettings
+ProntuarioChatBot.Infrastructure  ADAPTADORES: EF Core/Npgsql (AppDbContext, migrações, repositórios), Ollama, Evolution,
+                                  SMTP, Data Protection (segredos cifrados), cookie/políticas de permissão
+ProntuarioChatBot.Web             MVC (Controllers, Views Razor, ViewModels, wwwroot) – a interface da profissional
+ProntuarioChatBot.Api             REST /api/v1, webhook da Evolution, /api/admin e manutenção de sessões
+ProntuarioChatBot.Tests           integração (Web e Api sobre SQLite), unidade e testes de arquitetura
 ```
 
 Regra de dependência: `Domain ← Application ← Infrastructure ← Web | Api`. O **Web** e o **Api** são hosts finos sobre as
@@ -109,7 +108,7 @@ maior parte pode ser alterada em **Configurações** (valores do banco sobrepõe
 
 ```powershell
 .\scripts\dev-local.ps1 setup                 # 1ª vez: baixa o PostgreSQL 16 portátil, cria o banco e a conta de teste
-dotnet run --project src\ProntuarioChatBot.Web # abre em http://localhost:63793
+dotnet run --project ProntuarioChatBot.Web --launch-profile PostgreSQL # abre em http://localhost:63793
 ```
 
 O `setup` mostra o e-mail e a senha da conta de teste (administradora). O banco fica em
@@ -120,7 +119,7 @@ repositório). Web e Api usam o **mesmo** `UserSecretsId`, então a Api enxerga 
 |---|---|
 | `.\scripts\dev-local.ps1 start` / `stop` / `status` | liga, desliga ou mostra o banco local (depois de reiniciar o PC, rode `start`) |
 | `.\scripts\dev-local.ps1 reset` | apaga os dados locais (pede confirmação) |
-| `dotnet user-secrets list --project src\ProntuarioChatBot.Web` | mostra a configuração local, inclusive a senha de teste |
+| `dotnet user-secrets list --project ProntuarioChatBot.Web` | mostra a configuração local, inclusive a senha de teste |
 
 Sem Ollama e Evolution rodando, o sistema web funciona normalmente; só o assistente de IA e o WhatsApp ficam indisponíveis.
 Se o PowerShell bloquear o script, rode-o com `powershell -ExecutionPolicy Bypass -File .\scripts\dev-local.ps1 setup`.
@@ -132,25 +131,27 @@ projeto vale para os dois.
 
 ```powershell
 # Interface web (MVC)
-dotnet user-secrets set "ConnectionStrings:Default" "<conexão PostgreSQL>" --project src/ProntuarioChatBot.Web
-dotnet user-secrets set "Seed:ProfessionalEmail" "voce@exemplo.com" --project src/ProntuarioChatBot.Web
-dotnet user-secrets set "Seed:ProfessionalPassword" "<senha-forte>" --project src/ProntuarioChatBot.Web
-dotnet user-secrets set "Seed:ProfessionalPhone" "+55XXXXXXXXXXX" --project src/ProntuarioChatBot.Web
-dotnet user-secrets set "Database:MigrateOnStartup" "true" --project src/ProntuarioChatBot.Web
-dotnet run --project src/ProntuarioChatBot.Web
+dotnet user-secrets set "ConnectionStrings:Default" "<conexão PostgreSQL>" --project ProntuarioChatBot.Web
+dotnet user-secrets set "Seed:ProfessionalEmail" "voce@exemplo.com" --project ProntuarioChatBot.Web
+dotnet user-secrets set "Seed:ProfessionalPassword" "<senha-forte>" --project ProntuarioChatBot.Web
+dotnet user-secrets set "Seed:ProfessionalPhone" "+55XXXXXXXXXXX" --project ProntuarioChatBot.Web
+dotnet user-secrets set "Database:MigrateOnStartup" "true" --project ProntuarioChatBot.Web
+dotnet run --project ProntuarioChatBot.Web --launch-profile PostgreSQL
 
 # API REST + webhook (para a Evolution API e integrações)
-dotnet user-secrets set "Webhook:Secret" "<segredo-forte>" --project src/ProntuarioChatBot.Api
-dotnet run --project src/ProntuarioChatBot.Api
+dotnet user-secrets set "Webhook:Secret" "<segredo-forte>" --project ProntuarioChatBot.Api
+dotnet run --project ProntuarioChatBot.Api
 ```
 
 ### Ver o sistema localmente (sem PostgreSQL)
 
 ```powershell
-dotnet run --project src/ProntuarioChatBot.Web --launch-profile Local
+dotnet run --project ProntuarioChatBot.Web
 ```
 
-Abra `http://localhost:63793`. O perfil `Local` usa um banco SQLite em arquivo (`src/ProntuarioChatBot.Web/prontuario-local.db`, fora do
+No Visual Studio, basta definir `ProntuarioChatBot.Web` como projeto de inicialização e apertar F5 (perfil `Local`, o padrão).
+
+Abra `http://localhost:63793`. O perfil `Local` usa um banco SQLite em arquivo (`ProntuarioChatBot.Web/prontuario-local.db`, fora do
 Git) e cria a administradora de teste definida em `Properties/launchSettings.json`. Use só dados fictícios. Se as entidades mudarem, apague o arquivo
 para recriá-lo. O SQLite é recusado fora de Development.
 
@@ -168,7 +169,7 @@ políticas) · `Domain/Entities` e `Domain/Rules`.
 ```powershell
 dotnet test
 $env:RUN_POSTGRES_TESTS="1"; dotnet test   # inclui PostgreSQL real (requer Docker)
-dotnet ef migrations add <Nome> --project src/ProntuarioChatBot.Infrastructure --startup-project src/ProntuarioChatBot.Web --output-dir Persistence/Migrations
+dotnet ef migrations add <Nome> --project ProntuarioChatBot.Infrastructure --startup-project ProntuarioChatBot.Web --output-dir Persistence/Migrations
 ```
 
 Os testes usam SQLite em memória e simulam Ollama, Evolution e e-mail. A classe `PostgresTests` roda contra um **PostgreSQL real** (Testcontainers: migrações, seed, índices filtrados, consultas); ela precisa de Docker e só executa no CI (`CI=true`) ou com `RUN_POSTGRES_TESTS=1`, ficando como "ignorada" nos demais casos. O CI (`.github/workflows/ci.yml`) compila, roda todos os testes e valida as imagens Docker a cada push/PR. Os testes cobrem autenticação, permissões, CSRF,

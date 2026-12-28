@@ -4,14 +4,14 @@
     {
       "name": "web",
       "runtimeExecutable": "dotnet",
-      "runtimeArgs": ["run", "--project", "src/ProntuarioChatBot.Web", "--urls", "http://localhost:63793"],
-      "port": 63793
+      "runtimeArgs": ["run", "--project", "ProntuarioChatBot.Web", "--launch-profile", "PostgreSQL", "--urls", "http://localhost:63795"],
+      "port": 63795
     },
     {
       "name": "web-local",
       "runtimeExecutable": "dotnet",
-      "runtimeArgs": ["run", "--project", "src/ProntuarioChatBot.Web", "--launch-profile", "Local"],
-      "port": 63793
+      "runtimeArgs": ["run", "--project", "ProntuarioChatBot.Web", "--launch-profile", "Local", "--urls", "http://localhost:63795"],
+      "port": 63795
     }
   ]
 }
