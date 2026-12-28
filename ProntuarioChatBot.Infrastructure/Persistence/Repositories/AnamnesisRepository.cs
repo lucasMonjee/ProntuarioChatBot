@@ -53,6 +53,12 @@ public sealed class AnamnesisRepository(AppDbContext db) : IAnamnesisRepository
 
     public void AddForm(AnamnesisForm form) => db.AnamnesisForms.Add(form);
 
+    public void RemoveForm(AnamnesisForm form) => db.AnamnesisForms.Remove(form);
+
+    public async Task<bool> FormInUseAsync(Guid formId, CancellationToken ct) =>
+        await db.AnamnesisFillings.AnyAsync(f => f.FormId == formId, ct)
+        || await db.AnamnesisInvites.AnyAsync(i => i.FormId == formId, ct);
+
     // ---- Categorias ----
     public async Task<int> NextCategoryOrderAsync(Guid formId, CancellationToken ct) =>
         (await db.AnamnesisCategories.Where(c => c.FormId == formId).MaxAsync(c => (int?)c.Order, ct) ?? 0) + 1;

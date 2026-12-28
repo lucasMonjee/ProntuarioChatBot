@@ -32,7 +32,11 @@
                     <td class="col-extra nowrap" data-label="Atualizado em">@AppTime.Format(f.UpdatedAt)</td>
                     <td class="actions">
                         <a class="btn btn-ghost btn-sm" asp-action="Design" asp-route-id="@f.Id" title="Montar formulário"><icon name="edit" /></a>
-                        <a class="btn btn-ghost btn-sm" asp-action="FormEdit" asp-route-id="@f.Id" title="Dados do formulário"><icon name="settings" /></a>
+                        <a class="btn btn-ghost btn-sm" asp-action="FormEdit" asp-route-id="@f.Id" title="Dados do formulário (nome e ativar/desativar)"><icon name="settings" /></a>
+                        <form asp-action="FormDelete" asp-route-id="@f.Id" method="post" data-no-loading
+                              data-confirm="Excluir a ficha “@f.Name” e todas as perguntas dela? Não dá para desfazer." data-confirm-title="Excluir ficha">
+                            <button class="btn btn-ghost btn-sm" title="Excluir ficha"><icon name="trash" /></button>
+                        </form>
                     </td>
                 </tr>
             }

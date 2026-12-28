@@ -153,6 +153,7 @@ textarea.input { resize: vertical; min-height: 90px; }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table .actions { text-align: right; white-space: nowrap; }
 .table .actions .btn, .table .actions form { margin-left: .25rem; }
+.table .actions form { display: inline-block; }
 .sort-link { color: inherit; } .sort-link.active { color: var(--primary-dark); }
 .cell-main { font-weight: 600; display: block; }
 .cell-sub { color: var(--muted); font-size: .84rem; }

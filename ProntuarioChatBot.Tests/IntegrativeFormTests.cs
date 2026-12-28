@@ -93,6 +93,35 @@ public class IntegrativeFormTests : IClassFixture<MvcFactory>
     }
 
     [Fact]
+    public async Task Unused_form_is_deleted_but_a_used_one_is_kept()
+    {
+        var (staff, _, path, q) = await OpenAsync(); // só o link gerado já conta como uso
+        var (used, unused) = _f.Run((db, _) =>
+        {
+            var form = AnamnesisTemplates.IntegrativeTherapies(DateTime.UtcNow);
+            form.Name = $"Ficha sem uso {Guid.NewGuid():N}";
+            db.AnamnesisForms.Add(form);
+            db.SaveChanges();
+            var id = q["Sono"].CategoryId;
+            return (db.AnamnesisCategories.Single(c => c.Id == id).FormId, form.Id);
+        });
+
+        await staff.PostFormAsync($"/Anamnesis/FormDelete/{used}", new { }, "/Anamnesis/Forms");
+        Assert.Contains("não pode ser excluída", await staff.GetHtmlAsync("/Anamnesis/Forms"));
+        await _f.NewClient().GetHtmlAsync(path); // o link do paciente continua valendo
+
+        await staff.PostFormAsync($"/Anamnesis/FormDelete/{unused}", new { }, "/Anamnesis/Forms");
+        Assert.Contains("Ficha excluída", await staff.GetHtmlAsync("/Anamnesis/Forms"));
+        Assert.False(_f.Run((db, _) => db.AnamnesisForms.Any(f => f.Id == unused)));
+        Assert.False(_f.Run((db, _) => db.AnamnesisCategories.Any(c => c.FormId == unused)));
+        Assert.True(_f.Run((db, _) => db.AnamnesisForms.Any(f => f.Id == used)));
+
+        var (viewer, _) = await _f.LoginAsync(UserRole.Assistant, Permission.ViewAnamnesis);
+        var denied = await viewer.PostFormAsync($"/Anamnesis/FormDelete/{used}", new { }, "/Anamnesis");
+        Assert.Contains("/Account/AccessDenied", denied.Headers.Location!.OriginalString);
+    }
+
+    [Fact]
     public async Task Session_record_is_saved_with_its_number()
     {
         var (staff, _) = await _f.LoginAsync(UserRole.Professional);

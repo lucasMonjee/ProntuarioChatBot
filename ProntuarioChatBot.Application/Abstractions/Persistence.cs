@@ -132,6 +132,10 @@ public interface IAnamnesisRepository
     Task<bool> FormNameInUseAsync(string name, Guid? exceptId, CancellationToken ct);
     Task<bool> AnyFormAsync(CancellationToken ct);
     void AddForm(AnamnesisForm form);
+    void RemoveForm(AnamnesisForm form);
+
+    /// <summary>Há preenchimento ou link (mesmo vencido) desta ficha?</summary>
+    Task<bool> FormInUseAsync(Guid formId, CancellationToken ct);
 
     // Categorias
     Task<int> NextCategoryOrderAsync(Guid formId, CancellationToken ct);
