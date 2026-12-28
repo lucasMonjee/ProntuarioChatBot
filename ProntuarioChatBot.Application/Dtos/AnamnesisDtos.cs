@@ -80,4 +80,20 @@ public sealed record QuestionView(AnamnesisQuestion Question, IReadOnlyList<stri
 public sealed record CategoryView(AnamnesisCategory Category, IReadOnlyList<QuestionView> Questions);
 
 public sealed record FillingView(
-    AnamnesisFilling Filling, string PatientName, string FormName, string AuthorName, IReadOnlyList<CategoryView> Categories);
+    AnamnesisFilling Filling, string PatientName, string FormName, string AuthorName, IReadOnlyList<CategoryView> Categories,
+    PatientSubmission? Submission = null);
+
+/// <summary>Envio feito pelo paciente por link: quando, e a versão do termo aceita.</summary>
+public sealed record PatientSubmission(DateTime SubmittedAt, string ConsentVersion);
+
+public enum InviteState { Open, Used, Revoked, Expired }
+
+public sealed record InviteListItem(
+    Guid Id, string FormName, string CreatedByName, DateTime CreatedAt, DateTime ExpiresAt, InviteState State, Guid? FillingId);
+
+/// <summary>O que o paciente vê ao abrir o link: só o formulário em branco, sem nenhum dado do prontuário.</summary>
+public sealed record PublicFormView(string FormName, IReadOnlyList<CategoryView> Categories);
+
+public enum SubmitStatus { Accepted, InvalidLink, InvalidAnswers }
+
+public sealed record SubmitResult(SubmitStatus Status, OpResult Errors);

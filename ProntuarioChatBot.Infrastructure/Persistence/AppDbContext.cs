@@ -22,6 +22,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<AnamnesisQuestion> AnamnesisQuestions => Set<AnamnesisQuestion>();
     public DbSet<AnamnesisFilling> AnamnesisFillings => Set<AnamnesisFilling>();
     public DbSet<AnamnesisAnswer> AnamnesisAnswers => Set<AnamnesisAnswer>();
+    public DbSet<AnamnesisInvite> AnamnesisInvites => Set<AnamnesisInvite>();
     public DbSet<AiChat> AiChats => Set<AiChat>();
     public DbSet<AiChatMessage> AiChatMessages => Set<AiChatMessage>();
     public DbSet<KnowledgeDocument> KnowledgeDocuments => Set<KnowledgeDocument>();
@@ -192,6 +193,22 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasOne<AnamnesisFilling>().WithMany(f => f.Answers).HasForeignKey(x => x.FillingId)
                 .OnDelete(DeleteBehavior.Cascade);
             e.HasOne<AnamnesisQuestion>().WithMany().HasForeignKey(x => x.QuestionId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<AnamnesisInvite>(e =>
+        {
+            e.ToTable("AnamnesisInvites");
+            e.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
+            e.Property(x => x.ConsentVersion).HasMaxLength(32);
+            // Dois envios (ou envio x cancelamento) ao mesmo tempo: só o primeiro a gravar vale.
+            e.Property(x => x.UsedAt).IsConcurrencyToken();
+            e.Property(x => x.RevokedAt).IsConcurrencyToken();
+            e.HasIndex(x => x.TokenHash).IsUnique();
+            e.HasIndex(x => new { x.PatientId, x.CreatedAt });
+            e.HasOne<Patient>().WithMany().HasForeignKey(x => x.PatientId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<AnamnesisForm>().WithMany().HasForeignKey(x => x.FormId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<AppUser>().WithMany().HasForeignKey(x => x.CreatedByUserId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<AnamnesisFilling>().WithOne().HasForeignKey<AnamnesisInvite>(x => x.FillingId).OnDelete(DeleteBehavior.SetNull);
         });
 
         b.Entity<AiChat>(e =>

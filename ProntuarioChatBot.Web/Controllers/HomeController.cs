@@ -34,6 +34,7 @@ public sealed class HomeController(DashboardService dashboard) : Controller
         {
             404 => new ErrorViewModel { Title = "Página não encontrada", Message = "O endereço acessado não existe ou foi movido." },
             403 => new ErrorViewModel { Title = "Acesso negado", Message = "Você não tem permissão para acessar este recurso." },
+            429 => new ErrorViewModel { Title = "Muitas tentativas", Message = "Aguarde um minuto e tente de novo." },
             _ => new ErrorViewModel { Title = "Algo deu errado", Message = "Não foi possível concluir a operação." },
         };
         model.RequestId = HttpContext.TraceIdentifier;

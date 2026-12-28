@@ -166,6 +166,17 @@ public interface IAnamnesisRepository
     void AddAnswer(AnamnesisAnswer answer);
 }
 
+public interface IAnamnesisInviteRepository
+{
+    /// <summary>Convite pelo hash do token, rastreado para alteração (usado, cancelado ou vencido também são devolvidos).</summary>
+    Task<AnamnesisInvite?> FindByHashAsync(string tokenHash, CancellationToken ct);
+    Task<AnamnesisInvite?> FindAsync(Guid id, CancellationToken ct);
+    Task<List<AnamnesisInvite>> FindOpenAsync(Guid patientId, Guid formId, DateTime now, CancellationToken ct);
+    Task<List<InviteListItem>> ListForPatientAsync(Guid patientId, DateTime now, CancellationToken ct);
+    Task<PatientSubmission?> GetSubmissionAsync(Guid fillingId, CancellationToken ct);
+    void Add(AnamnesisInvite invite);
+}
+
 public interface IChatRepository
 {
     Task<IReadOnlyList<ChatListItem>> ListAsync(Guid userId, Guid? patientId, ChatKind? kind, int take, CancellationToken ct);

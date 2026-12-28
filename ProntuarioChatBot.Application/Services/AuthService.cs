@@ -1,5 +1,4 @@
-using System.Security.Cryptography;
-using System.Text;
+using ProntuarioChatBot.Application.Security;
 
 namespace ProntuarioChatBot.Application.Services;
 
@@ -66,11 +65,10 @@ public sealed class AuthService(
         var now = time.GetUtcNow().UtcDateTime;
         await tokens.InvalidateOpenAsync(user.Id, now, ct);
 
-        var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32))
-            .Replace('+', '-').Replace('/', '_').TrimEnd('=');
+        var token = SecretToken.New();
         tokens.Add(new PasswordResetToken
         {
-            UserId = user.Id, TokenHash = Hash(token), CreatedAt = now, ExpiresAt = now + ResetLifetime,
+            UserId = user.Id, TokenHash = SecretToken.Hash(token), CreatedAt = now, ExpiresAt = now + ResetLifetime,
         });
         await uow.SaveChangesAsync(ct);
 
@@ -109,9 +107,6 @@ public sealed class AuthService(
     private async Task<PasswordResetToken?> FindValidTokenAsync(string? token, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(token)) return null;
-        return await tokens.FindUsableAsync(Hash(token), time.GetUtcNow().UtcDateTime, ct);
+        return await tokens.FindUsableAsync(SecretToken.Hash(token), time.GetUtcNow().UtcDateTime, ct);
     }
-
-    private static string Hash(string token) =>
-        Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))).ToLowerInvariant();
 }

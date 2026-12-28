@@ -47,6 +47,7 @@ public static class DependencyInjection
         services.AddScoped<IAppointmentRepository, AppointmentRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
+        services.AddScoped<IAnamnesisInviteRepository, AnamnesisInviteRepository>();
         services.AddScoped<IAuthorizedPhoneRepository, AuthorizedPhoneRepository>();
         services.AddScoped<IKnowledgeRepository, KnowledgeRepository>();
         services.AddScoped<IAnamnesisRepository, AnamnesisRepository>();

@@ -118,6 +118,20 @@
         });
     });
 
+    /* ---- Copiar para a área de transferência ---- */
+    $$('[data-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var input = $(btn.dataset.copy);
+            if (!input) return;
+            input.focus(); input.select();
+            var done = function () { App.toast('Link copiado.', 'success'); };
+            var fallback = function () {
+                if (document.execCommand('copy')) done(); else App.toast('Não deu para copiar. Selecione o link e copie.', 'warning');
+            };
+            if (navigator.clipboard) navigator.clipboard.writeText(input.value).then(done, fallback); else fallback();
+        });
+    });
+
     /* ---- Fecha o menu do usuário ao clicar fora ---- */
     document.addEventListener('click', function (e) {
         $$('details.user-menu[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });

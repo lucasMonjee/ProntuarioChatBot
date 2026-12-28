@@ -155,6 +155,34 @@ public class PostgresTests : IClassFixture<PostgresMvcFactory>
     }
 
     [PostgresFact]
+    public async Task Patient_submission_by_link_is_saved_once()
+    {
+        var (_, user) = await _f.LoginAsync();
+        var (patientId, formId, questionId) = _f.Run((db, _) =>
+        {
+            var now = DateTime.UtcNow;
+            var patient = new Patient { FullName = "Paciente Link", CreatedAt = now, UpdatedAt = now };
+            var question = new AnamnesisQuestion { Text = "Motivo?", Type = QuestionType.LongText, IsRequired = true, Order = 1 };
+            var form = new AnamnesisForm
+            {
+                Name = $"Ficha {Guid.NewGuid():N}", CreatedAt = now, UpdatedAt = now,
+                Categories = { new AnamnesisCategory { Name = "Geral", Order = 1, Questions = { question } } },
+            };
+            db.AddRange(patient, form);
+            db.SaveChanges();
+            return (patient.Id, form.Id, question.Id);
+        });
+        var token = (await _f.RunAsync((_, sp) => sp.GetRequiredService<AnamnesisInviteService>().CreateAsync(patientId, formId, user.Id))).Value!;
+
+        // Envios simultâneos do mesmo link: exatamente um vale.
+        var answers = new Dictionary<Guid, List<string>> { [questionId] = ["Teste"] };
+        var results = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => _f.RunAsync((_, sp) =>
+            sp.GetRequiredService<AnamnesisInviteService>().SubmitAsync(token, answers, consent: true))));
+        Assert.Single(results, r => r.Status == SubmitStatus.Accepted);
+        Assert.Equal(1, _f.Run((db, _) => db.AnamnesisFillings.Count(f => f.PatientId == patientId)));
+    }
+
+    [PostgresFact]
     public void Only_one_active_whatsapp_session_per_number_is_allowed()
     {
         _f.InScope(db =>

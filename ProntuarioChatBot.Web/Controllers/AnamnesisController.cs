@@ -11,7 +11,7 @@ namespace ProntuarioChatBot.Web.Controllers;
 
 /// <summary>Anamneses: preenchimentos por paciente (ViewAnamnesis/EditAnamnesis) e configuração dos formulários (ConfigureForms).</summary>
 [RequirePermission(Permission.ViewAnamnesis)]
-public sealed class AnamnesisController(AnamnesisService anamnesis, PatientService patients, AppointmentService lookup) : Controller
+public sealed class AnamnesisController(AnamnesisService anamnesis, AnamnesisInviteService invites, PatientService patients, AppointmentService lookup) : Controller
 {
     // ======================= Preenchimentos =======================
     [HttpGet]
@@ -60,9 +60,7 @@ public sealed class AnamnesisController(AnamnesisService anamnesis, PatientServi
     [HttpPost, RequirePermission(Permission.EditAnamnesis)]
     public async Task<IActionResult> Fill(Guid id, string? intent, CancellationToken ct)
     {
-        var submitted = new Dictionary<Guid, List<string>>();
-        foreach (var key in Request.Form.Keys.Where(k => k.StartsWith("q_", StringComparison.Ordinal)))
-            if (Guid.TryParse(key.AsSpan(2), out var qid)) submitted[qid] = Request.Form[key].Select(v => v ?? "").ToList();
+        var submitted = AnamnesisFormData.Read(Request.Form);
 
         var complete = intent == "complete";
         var result = await anamnesis.SaveAnswersAsync(id, submitted, complete, User.GetUserId(), ct);
@@ -77,10 +75,41 @@ public sealed class AnamnesisController(AnamnesisService anamnesis, PatientServi
         var view = await anamnesis.GetFillingAsync(id, forEditing: true, ct);
         if (view is null) return NotFound();
         // Mantém o que a pessoa digitou ao reexibir o formulário com os erros.
-        var overlay = view.Categories.Select(c => new CategoryView(c.Category, c.Questions
-            .Select(q => submitted.TryGetValue(q.Question.Id, out var v) ? q with { Values = v.Where(x => !string.IsNullOrWhiteSpace(x)).ToList() } : q)
-            .ToList())).ToList();
-        return View(view with { Categories = overlay });
+        return View(view with { Categories = AnamnesisFormData.Overlay(view.Categories, submitted) });
+    }
+
+    // ======================= Link para o paciente responder =======================
+    private const string InviteLinkKey = "InviteLink";
+
+    [HttpGet, RequirePermission(Permission.EditAnamnesis)]
+    public async Task<IActionResult> Invite(Guid? patientId, CancellationToken ct) =>
+        View(await InviteModelAsync(patientId, null, ct));
+
+    [HttpPost, RequirePermission(Permission.EditAnamnesis)]
+    public async Task<IActionResult> Invite(Guid? patientId, Guid? formId, CancellationToken ct)
+    {
+        if (patientId is null || formId is null)
+        {
+            ModelState.AddModelError("", "Selecione o paciente e o formulário.");
+            return View(await InviteModelAsync(patientId, formId, ct));
+        }
+        var result = await invites.CreateAsync(patientId.Value, formId.Value, User.GetUserId(), ct);
+        if (!result.Succeeded)
+        {
+            ModelState.AddErrors(result);
+            return View(await InviteModelAsync(patientId, formId, ct));
+        }
+        // O banco só guarda o hash: o link aparece uma única vez (TempData é um cookie cifrado).
+        TempData[InviteLinkKey] = Url.RouteUrl(PatientFormController.RouteName, new { token = result.Value }, Request.Scheme);
+        return RedirectToAction(nameof(Invite), new { patientId });
+    }
+
+    [HttpPost, RequirePermission(Permission.EditAnamnesis)]
+    public async Task<IActionResult> InviteCancel(Guid id, Guid patientId, CancellationToken ct)
+    {
+        var result = await invites.RevokeAsync(id, User.GetUserId(), ct);
+        TempData[result.Succeeded ? "Success" : "Error"] = result.Succeeded ? "Link cancelado." : result.FirstError;
+        return RedirectToAction(nameof(Invite), new { patientId });
     }
 
     // ======================= Formulários (configuração) =======================
@@ -270,6 +299,10 @@ public sealed class AnamnesisController(AnamnesisService anamnesis, PatientServi
         }
         return View("QuestionForm", new QuestionFormViewModel(cat.FormId, form!.Name, categoryId, cat.Name, questionId, input));
     }
+
+    private async Task<InviteAnamnesisViewModel> InviteModelAsync(Guid? patientId, Guid? formId, CancellationToken ct) =>
+        new(patientId, formId, await lookup.PatientOptionsAsync(patientId, ct), await anamnesis.ActiveFormsAsync(ct),
+            patientId is { } pid ? await invites.ListAsync(pid, ct) : [], TempData[InviteLinkKey] as string);
 
     private async Task<StartAnamnesisViewModel> StartModelAsync(Guid? patientId, Guid? formId, CancellationToken ct) =>
         new(patientId, formId, await lookup.PatientOptionsAsync(patientId, ct), await anamnesis.ActiveFormsAsync(ct));

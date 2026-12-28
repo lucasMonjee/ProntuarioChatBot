@@ -1,0 +1,22 @@
+@using ProntuarioChatBot.Application.Services
+@inject IRuntimeSettings RuntimeSettings
+@{
+    var platform = await RuntimeSettings.GetPlatformAsync();
+}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@(ViewData["Title"] ?? "Ficha") · @platform.ClinicName</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="public-body">
+<partial name="_Icons" />
+<header class="public-head"><span class="brand-mark"><icon name="heart" /></span><strong>@platform.ClinicName</strong></header>
+<main class="public-main">@RenderBody()</main>
+<div class="loading-overlay" id="loading" hidden><div class="spinner" role="status" aria-label="Carregando"></div></div>
+<script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

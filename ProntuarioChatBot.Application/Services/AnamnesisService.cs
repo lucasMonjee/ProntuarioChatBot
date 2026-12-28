@@ -4,7 +4,7 @@ namespace ProntuarioChatBot.Application.Services;
 
 /// <summary>Formulários de anamnese configuráveis (categorias e perguntas) e o preenchimento por paciente.</summary>
 public sealed class AnamnesisService(
-    IAnamnesisRepository repo, IPatientRepository patients, IUnitOfWork uow, TimeProvider time, IActivityLogger activity)
+    IAnamnesisRepository repo, IAnamnesisInviteRepository invites, IPatientRepository patients, IUnitOfWork uow, TimeProvider time, IActivityLogger activity)
 {
     // ======================= Formulários =======================
     public Task<IReadOnlyList<FormListItem>> ListFormsAsync(CancellationToken ct = default) => repo.ListFormSummariesAsync(ct);
@@ -246,14 +246,17 @@ public sealed class AnamnesisService(
 
         var answers = await repo.GetAnswersAsync(id, ct);
         var categories = await repo.ListCategoriesWithQuestionsAsync(header.Filling.FormId, ct);
+        return new FillingView(header.Filling, header.PatientName, header.FormName, header.AuthorName,
+            BuildViews(categories, answers, includeAnsweredInactive: !forEditing), await invites.GetSubmissionAsync(id, ct));
+    }
 
-        var views = categories.Select(c => new CategoryView(c, c.Questions
-                .Where(q => q.IsActive || (!forEditing && answers.ContainsKey(q.Id)))
+    internal static List<CategoryView> BuildViews(
+        IEnumerable<AnamnesisCategory> categories, IReadOnlyDictionary<Guid, string> answers, bool includeAnsweredInactive) =>
+        categories.Select(c => new CategoryView(c, c.Questions
+                .Where(q => q.IsActive || (includeAnsweredInactive && answers.ContainsKey(q.Id)))
                 .OrderBy(q => q.Order)
                 .Select(q => new QuestionView(q, AnamnesisRules.Split(answers.GetValueOrDefault(q.Id)))).ToList()))
             .Where(c => c.Questions.Count > 0).ToList();
-        return new FillingView(header.Filling, header.PatientName, header.FormName, header.AuthorName, views);
-    }
 
     public async Task<OpResult> SaveAnswersAsync(
         Guid fillingId, IReadOnlyDictionary<Guid, List<string>> submitted, bool complete, Guid userId, CancellationToken ct = default)
@@ -263,16 +266,7 @@ public sealed class AnamnesisService(
 
         var questions = await repo.ListActiveQuestionsOfFormAsync(filling.FormId, ct);
 
-        var result = new OpResult();
-        var cleaned = new Dictionary<Guid, string>();
-        foreach (var q in questions)
-        {
-            var raw = submitted.TryGetValue(q.Id, out var v) ? v : [];
-            var (value, error) = Normalize(q, raw);
-            if (error is not null) result.Add($"q_{q.Id}", $"{Short(q.Text)}: {error}");
-            else if (complete && q.IsRequired && value.Length == 0) result.Add($"q_{q.Id}", $"{Short(q.Text)}: resposta obrigatória.");
-            else cleaned[q.Id] = value;
-        }
+        var (result, cleaned) = Validate(questions, submitted, complete);
         if (!result.Succeeded) return result;
 
         foreach (var (qid, value) in cleaned)
@@ -316,7 +310,8 @@ public sealed class AnamnesisService(
         var existing = filling.Answers.FirstOrDefault(a => a.QuestionId == questionId);
         if (existing is not null) existing.Value = clean;
         else repo.AddAnswer(new AnamnesisAnswer { FillingId = filling.Id, QuestionId = questionId, Value = clean });
-        filling.Status = FillingStatus.InProgress;
+        // Ficha enviada pelo paciente continua marcada para revisão.
+        if (filling.Status != FillingStatus.Submitted) filling.Status = FillingStatus.InProgress;
         filling.UpdatedAt = now;
         await uow.SaveChangesAsync(ct);
         await activity.LogAsync(userId, "anamnesis-saved", "AnamnesisFilling", filling.Id, "Registrou uma resposta de anamnese (assistente de IA)", ct);
@@ -324,6 +319,22 @@ public sealed class AnamnesisService(
     }
 
     // ======================= Regras =======================
+    internal static (OpResult Result, Dictionary<Guid, string> Cleaned) Validate(
+        IEnumerable<AnamnesisQuestion> questions, IReadOnlyDictionary<Guid, List<string>> submitted, bool complete)
+    {
+        var result = new OpResult();
+        var cleaned = new Dictionary<Guid, string>();
+        foreach (var q in questions)
+        {
+            var raw = submitted.TryGetValue(q.Id, out var v) ? v : [];
+            var (value, error) = Normalize(q, raw);
+            if (error is not null) result.Add($"q_{q.Id}", $"{Short(q.Text)}: {error}");
+            else if (complete && q.IsRequired && value.Length == 0) result.Add($"q_{q.Id}", $"{Short(q.Text)}: resposta obrigatória.");
+            else cleaned[q.Id] = value;
+        }
+        return (result, cleaned);
+    }
+
     internal static (string Value, string? Error) Normalize(AnamnesisQuestion q, IReadOnlyList<string> raw)
     {
         var values = raw.Select(v => v?.Trim() ?? "").Where(v => v.Length > 0).ToList();
@@ -334,7 +345,7 @@ public sealed class AnamnesisService(
             case QuestionType.LongText:
             {
                 var text = string.Join(" ", values).Replace("\r\n", "\n");
-                var max = q.Type == QuestionType.ShortText ? 500 : 10000;
+                var max = q.Type == QuestionType.ShortText ? 500 : 4000; // limite da coluna AnamnesisAnswers.Value
                 return text.Length > max ? ("", $"máximo de {max} caracteres.") : (text, null);
             }
             case QuestionType.YesNo:
