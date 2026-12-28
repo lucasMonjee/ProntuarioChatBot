@@ -18,17 +18,17 @@
     else
     {
         <div class="table-wrap"><table class="table">
-            <thead><tr><th>Formulário</th><th>Categorias</th><th>Perguntas ativas</th><th>Preenchimentos</th><th>Status</th><th>Atualizado em</th><th class="actions">Ações</th></tr></thead>
+            <thead><tr><th>Formulário</th><th>Categorias</th><th>Perguntas ativas</th><th class="col-extra">Preenchimentos</th><th>Status</th><th class="col-extra">Atualizado em</th><th class="actions">Ações</th></tr></thead>
             <tbody>
             @foreach (var f in Model)
             {
                 <tr>
-                    <td><a class="cell-main" asp-action="Design" asp-route-id="@f.Id">@f.Name</a>@if (!string.IsNullOrWhiteSpace(f.Description)) { <span class="cell-sub">@f.Description</span> }</td>
-                    <td>@f.Categories</td>
-                    <td>@f.Questions</td>
-                    <td>@f.Fillings</td>
-                    <td><badge tone="@(f.IsActive ? "success" : "neutral")">@(f.IsActive ? "Ativo" : "Inativo")</badge></td>
-                    <td>@AppTime.Format(f.UpdatedAt)</td>
+                    <td class="cell-title"><a class="cell-main" asp-action="Design" asp-route-id="@f.Id">@f.Name</a>@if (!string.IsNullOrWhiteSpace(f.Description)) { <span class="cell-sub">@f.Description</span> }</td>
+                    <td data-label="Categorias">@f.Categories</td>
+                    <td data-label="Perguntas ativas">@f.Questions</td>
+                    <td class="col-extra" data-label="Preenchimentos">@f.Fillings</td>
+                    <td data-label="Status"><badge tone="@(f.IsActive ? "success" : "neutral")">@(f.IsActive ? "Ativo" : "Inativo")</badge></td>
+                    <td class="col-extra nowrap" data-label="Atualizado em">@AppTime.Format(f.UpdatedAt)</td>
                     <td class="actions">
                         <a class="btn btn-ghost btn-sm" asp-action="Design" asp-route-id="@f.Id" title="Montar formulário"><icon name="edit" /></a>
                         <a class="btn btn-ghost btn-sm" asp-action="FormEdit" asp-route-id="@f.Id" title="Dados do formulário"><icon name="settings" /></a>

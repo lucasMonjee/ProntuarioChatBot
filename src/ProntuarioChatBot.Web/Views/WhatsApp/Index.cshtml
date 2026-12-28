@@ -47,10 +47,10 @@
             @foreach (var a in paged.Items)
             {
                 <tr>
-                    <td class="cell-main">@Fmt.Phone(a.PhoneNumber)</td>
-                    <td>@a.UserName</td>
-                    <td><badge tone="@(a.IsActive ? "success" : "neutral")">@(a.IsActive ? "Ativo" : "Inativo")</badge></td>
-                    <td>@AppTime.Format(a.CreatedAt, "dd/MM/yyyy")</td>
+                    <td class="cell-title nowrap cell-main">@Fmt.Phone(a.PhoneNumber)</td>
+                    <td data-label="Usuário">@a.UserName</td>
+                    <td data-label="Status"><badge tone="@(a.IsActive ? "success" : "neutral")">@(a.IsActive ? "Ativo" : "Inativo")</badge></td>
+                    <td class="nowrap" data-label="Cadastro">@AppTime.Format(a.CreatedAt, "dd/MM/yyyy")</td>
                     <td class="actions">
                         <div class="row-actions" style="justify-content:flex-end">
                             <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@a.Id" title="Editar"><icon name="edit" /></a>
